@@ -40,8 +40,8 @@ function restore(v){modal.close();state=JSON.parse(JSON.stringify(v.state));rend
 function save(k){write(k,{state,sceneId:current,time:Date.now()})}
 function home(){
  modal.close();current='';$('main').classList.add('home');$('#scene-image').className='dim';
- $('#scene-image').innerHTML='<img src="images/scene_2_1.webp" alt="">';
- $('#location').textContent='Узбекистан · Версия 1.6';$('#scene-title').textContent='Пловген';
+ $('#scene-image').innerHTML='<img src="images/'+portrait+'.webp" alt="Пловген">';
+ $('#location').textContent='Узбекистан · Версия 1.7';$('#scene-title').textContent='Пловген';
  $('#scene-text').textContent='Разыщи рецепт Плова Единства и собери враждующие кланы за одним столом.';
  choices.replaceChildren();const v=saved('auto');
  if(v)button(choices,'Продолжить · '+places[chapter(v.sceneId)],()=>restore(v));
@@ -115,6 +115,7 @@ function stats(){
 }
 function character(){
  openBox('Пловген');const v=stats();
+ line('Чемпионские пояса · '+belts()+' / 3',bosses.filter(b=>state.wins?.[b.id]).map(b=>b.name).join(' · ')||'Первый поединок на Чорсу',portrait);
  button(panel,"Фракции · союзников "+friends().length+" из 6",clanBook);
  for(const [k,t] of Object.entries({health:'Здоровье',food:'Сытость',charm:'Харизма',cook:'Кулинария',nose:'Обоняние'})){
  line(t+' · '+v[k]+' / 5');let bar=document.createElement('div');bar.className='track';
@@ -149,6 +150,7 @@ function journal(){
  button(panel,"Репутация у фракций",clanBook);
  samiraNotes();
  caravanNotes();
+ line('Арена · '+belts()+' / 3',bosses.map(b=>(state.wins?.[b.id]?'✓ ':'○ ')+b.city).join(' · '));
  const task=(ok,msg)=>line((ok?'✓ ':'○ ')+msg);
  if(c===1){task(s.visitedBasement,'Забрать специи в подвале');task(s.visitedRadio,'Проверить радиорубку')}
  if(c===2){task(s.knowsDirection,'Осмотреть купол');task(s.hasOnion||s.bunkerLooted,'Добыть припасы в лавке или переходе')}
@@ -164,6 +166,7 @@ function boot(){
  installClans();
  installTermez();
  installSamira();
+ installArena();
  $('#menu').onclick=menu;$('#close').onclick=()=>modal.close();
  $('main').classList.toggle('large',!!read('big'));
  icons[3]='M12 3a4 4 0 1 1 0 8 4 4 0 1 1 0-8 M4 21v-2a8 6 0 0 1 16 0v2z';

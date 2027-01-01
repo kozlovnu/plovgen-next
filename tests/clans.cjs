@@ -4,7 +4,7 @@ const elements={};
 function el(){return {classList:{add(){},remove(){},toggle(){}},children:[],get childElementCount(){return this.children.length},set innerHTML(x){this.children=[]},appendChild(a){this.append(a)},append(...a){this.children.push(...a)},replaceChildren(){this.children=[]},close(){this.open=false},showModal(){this.open=true},insertAdjacentHTML(){}}}
 const document={querySelector:q=>elements[q]??=el(),getElementById:id=>document.querySelector('#'+id),createElement:el};
 const context=vm.createContext({document,window:{scrollTo(){}},localStorage:{getItem(){},setItem(){}},assert,console});
-const src=['js/script.js','js/samira.js','js/clans.js','js/termez.js','js/ui.js',...fs.readdirSync('scenes').filter(f=>f.endsWith('.js')).map(f=>'scenes/'+f)].map(f=>fs.readFileSync(f,'utf8')).join('\n');
+const src=['js/script.js','js/samira.js','js/clans.js','js/termez.js','js/arena.js','js/ui.js',...fs.readdirSync('scenes').filter(f=>f.endsWith('.js')).map(f=>'scenes/'+f)].map(f=>fs.readFileSync(f,'utf8')).join('\n');
 vm.runInContext(src+'\n('+test.toString()+')()',context);
 function test(){
  boot();
@@ -48,6 +48,33 @@ function test(){
   state={meal:'болани',samira:true,trust:0};renderScene(id);choices.children.at(-1).onclick();assert.equal(current,'scene_7_after');
  }
  assert.equal(read('ends').length,9);
+ for(const solo of [true,false]){
+  state={hurt:true,samira:!solo,trust:2};
+  for(const b of bosses){
+   const hub='scene_'+b.id+'_start';
+   renderScene(hub);click('Арена');assert.equal(state.fight.max,8);
+   while(state.fight.hp&&state.fight.enemy)click('Шумовка');
+   assert.equal(state.fight.hp,0);
+   click('Реванш');click('Крышка');save(3);resetState();restore(saved(3));
+   assert.equal(state.fight.heat,1);
+   if(!solo){click('Пар Самсушки');assert(state.fight.used)}
+   for(let j=0;j<20&&state.fight.enemy;j++){
+    const f=state.fight,p=b.moves[f.turn%b.moves.length][1];
+    click(p>=4&&f.heat<2?'Крышка':f.heat?'Сковорода':'Шумовка')
+   }
+   assert.equal(state.fight.enemy,0);
+   const money=purse();save(3);restore(saved(3));assert.equal(money,purse());
+   click('Вернуться');assert.equal(current,hub);
+   assert(!choices.children.some(x=>x.children.at(-1).includes('Арена')))
+  }
+  assert.equal(purse(),18);assert.equal(belts(),3);
+ }
+ state={samira:true,hasShield:true,trust:1};renderScene('scene_2_start');click('Арена');
+ click('Шумовка');assert.equal(state.fight.hp,7);click('Самса');assert.equal(state.fight.hp,12);
+ assert(!choices.children.some(x=>x.children.at(-1).includes('Пар Самсушки')));
+ click('Вернуться');assert(!state.fight);
+ state={samira:true,left:true};renderScene('scene_6_start');click('Арена');
+ assert(!choices.children.some(x=>x.children.at(-1).includes('Пар Самсушки')));
  for(const [route,rep,money] of [['voice',2,6],['proof',1,6],['grab',-1,6],['buy',0,0],['deal',-5,18],['solo',0,6]]){
   state={samira:route!=='solo',trust:0,caps:6};
   renderScene('scene_5_exit');click('Термез');click('болани');click('Записать');
