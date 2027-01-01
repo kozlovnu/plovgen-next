@@ -1,6 +1,6 @@
 
 // Версия файлов: меняем при каждом обновлении, чтобы браузер не брал старые сцены
-const VERSION = "13";
+const VERSION = "14";
 
 const scenes = {};
 let state = {};
@@ -24,7 +24,7 @@ function loadScenes(sceneIds, onComplete) {
       if (loaded === sceneIds.length && onComplete) onComplete();
     };
     script.onload = done;
-    script.onerror = done;
+    script.onerror = loadError;
     document.body.appendChild(script);
   });
 }
@@ -33,18 +33,14 @@ function renderScene(sceneId) {
 
   const scene = scenes[sceneId];
   if (!scene) { alert("Сцена не загрузилась. Обнови страницу."); return; }
-  document.querySelector("details").open = false;
-  document.getElementById("bag").innerText = inventory();
-  try { localStorage.setItem("plovgen13", JSON.stringify({sceneId,state})); } catch {}
-
-
-  document.getElementById("scene-title").innerText = resolve(scene.name);
+  enterScene(sceneId);
+  document.getElementById("scene-title").innerText = titleOf(sceneId);
   document.getElementById("scene-text").innerHTML = resolve(scene.text);
   const imageDiv = document.getElementById("scene-image");
-  imageDiv.className = "";
-  imageDiv.innerHTML = scene.img ? `<img src="${scene.img}" alt="" onerror="this.parentNode.className='no-image'">` : "";
+  imageDiv.className = sceneId === "scene_2_start" ? "dim" : "";
+  imageDiv.innerHTML = `<img src="${scene.img || fallbackImage(sceneId)}" alt="" onerror="this.parentNode.className='no-image'">`;
 
-  if (!scene.img) imageDiv.className = "no-image";
+
   const choicesDiv = document.getElementById("scene-choices");
   choicesDiv.innerHTML = "";
 
@@ -53,7 +49,9 @@ function renderScene(sceneId) {
 
   available.forEach(choice => {
     const btn = document.createElement("button");
-    btn.innerText = choice.text;
+    const num=document.createElement('b');
+    num.textContent=String(choicesDiv.childElementCount+1).padStart(2,'0');
+    btn.append(num,choice.text);
     btn.onclick = () => {
       if (choice.setFlags) Object.assign(state, choice.setFlags);
       if (choice.effect) choice.effect();
@@ -138,7 +136,7 @@ window.onload = () => {
     "scene_7_result_legend",
     "scene_7_result_tension",
     "scene_7_result_unity"
-  ], resumeGame);
+  ], boot);
 };
 
 /* === Память игры === */
@@ -217,28 +215,3 @@ function determineScene7Outcome() {
   }
 }
 
-function resumeGame(){
-  document.getElementById("restart").onclick=()=>{
-    if(confirm("Начать заново? Текущее сохранение будет заменено.")){
-      resetState(); renderScene("scene_0_1");
-    }
-  };
-  let saved;
-  try { saved=JSON.parse(localStorage.getItem("plovgen13")); } catch {}
-  if(saved && scenes[saved.sceneId] && saved.state){
-    state=saved.state;
-    renderScene(saved.sceneId);
-  } else renderScene("scene_0_1");
-}
-function inventory(){
-  const items = [
-    state.barberry && "Барбарис × "+state.barberry, state.caps && "Крышки × "+state.caps,
-    state.hasShield && "Крышка-щит", state.hasOnion && "Луковица Памяти",
-    state.hasCumin && "Тмин", state.samsa && "Самса", state.lagman && "Навык · лагман",
-    state.hasZirvak && "Специя Зирвака", state.hasZirvak===false && "Выдохшаяся специя",
-    state.hasGarlic && "Чеснок Забвения",state.hasFakeGarlic && "Поддельный чеснок",
-    state.hasMemoryGift && "Дар Памяти",state.path6 && "Золотая Сковорода",
-    state.kabuli && "Рецепт · кабули-палау"
-  ].filter(Boolean);
-  return items.join("\n") || "Пока пусто";
-}
