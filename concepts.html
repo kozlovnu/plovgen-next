@@ -1,0 +1,75 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Пловген 1.4 · Чорсу</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111310;color:#eee9d9;font:16px/1.5 system-ui}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}button:focus-visible{outline:3px solid #65ceda}nav,header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:8px}nav{max-width:1080px;margin:auto;padding:16px 0 22px}nav span{font-size:12px;letter-spacing:2px;color:#c3bcae}nav div{display:flex;background:#242722;padding:4px;border-radius:12px}nav button{padding:0 18px;font:600 14px system-ui;border-radius:9px}nav [aria-pressed=true]{background:#e8e4d7;color:#181917}
+main{width:min(1080px,94%);margin:0 auto 30px;background:var(--bg);color:var(--ink);border:1px solid var(--rule);position:relative;overflow:hidden}
+header,footer{padding:14px 3%;border-bottom:1px solid var(--rule);position:relative;z-index:1}
+header strong{letter-spacing:3px;font-size:19px}small,.tag{font:600 12px monospace;letter-spacing:1.6px;text-transform:uppercase;color:var(--accent)}
+footer{border:0;border-top:1px solid var(--rule);justify-content:space-around;padding:6px 0}
+footer button{display:flex;align-items:center;gap:9px;font:600 14px system-ui}
+svg{width:21px;height:21px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+section{display:grid;grid-template-columns:42% 1fr;align-items:stretch}figure{margin:0;position:relative;min-height:510px}img{position:absolute;width:100%;height:100%;object-fit:cover;object-position:50% 45%;filter:brightness(1.65)}article{padding:clamp(22px,4vw,60px);align-self:center;position:relative}
+h1,h2,p{margin:0}h1{font-size:clamp(36px,4vw,60px);line-height:1.04;margin:16px 0}p{margin:16px 0 26px;max-width:48ch}#choices{display:grid;gap:9px}#choices button,dialog button.entry{display:flex;align-items:center;gap:14px;text-align:left;width:100%;padding:12px 16px;border:1px solid var(--rule);font-size:16px}
+#choices button:after{content:'→';margin-left:auto}button.entry:hover,#choices button:hover,footer button:hover,.line button:hover{color:var(--accent);border-color:var(--accent)}#choices b{font:14px monospace;color:var(--accent)}
+dialog{background:var(--bg);color:var(--ink);border:1px solid var(--rule);width:min(420px,94%);padding:24px;max-height:88svh}dialog::backdrop{background:#000a;backdrop-filter:blur(5px)}dialog .line{margin-bottom:20px}dialog .line button{font-size:28px}dialog .entry{margin:6px 0}dialog p{margin:12px 0}.row{padding:14px 0;border-top:1px solid var(--rule)}
+.a{--bg:#181711;--ink:#ffda91;--accent:#ffb13c;--rule:#876633;font-family:'Courier New',monospace;box-shadow:inset 0 0 50px #0008;border:6px double var(--rule)}
+.a figure{margin:24px 0 24px 24px;border:1px solid var(--accent);min-height:440px}.a img{filter:grayscale(1) sepia(1) brightness(1.7) contrast(.9)}.a figure:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(#40250140 0 2px,transparent 2px 4px);box-shadow:inset 0 0 70px #100a00}
+.a h1{text-transform:uppercase;font-size:clamp(30px,3.2vw,45px)}.a h1:after{content:'_';color:var(--accent)}.a #choices button:hover{background:#ffbb46;color:#211600}.a button:hover b{color:inherit}.a .tag:before{content:'> '}
+.b{--bg:#f4e7c8;--ink:#362613;--accent:#973d22;--rule:#bb9c6d;background:radial-gradient(ellipse at center,#fbf2da,#e7d4a9);font:20px/1.5 Georgia,serif}
+.b header{border-bottom:5px double var(--rule)}.b figure{order:2;margin:32px 38px 38px 0;transform:rotate(2deg);border:10px solid #fff4d8;box-shadow:1px 5px 16px #633c1e55;min-height:410px}.b section{grid-template-columns:57% 43%}.b figure:after{content:'';position:absolute;top:-20px;left:32%;width:36%;height:32px;background:#d1b379bd;transform:rotate(-7deg)}.b #choices button{border:0;border-top:1px solid var(--rule);font:bold 18px Georgia;padding:12px 0}.b h1{font-style:italic}.b header strong{color:#155857}.b footer{background:#155857;color:#fff4d7}.b footer button:hover{color:#ffe49c}
+.c{--bg:#0e1616;--ink:#fff8e9;--accent:#efbb65;--rule:#ffeecc47;border-radius:18px}.c section{position:relative;display:block}.c figure{position:absolute;inset:0 0 0 28%;min-height:0}.c img{object-position:center 36%;filter:brightness(1.9)}.c figure:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0e1616,transparent 85%),linear-gradient(0deg,#0e161688,transparent)}.c article{width:57%;background:linear-gradient(90deg,#0e1616 48%,transparent)}.c h1{font-family:Georgia;letter-spacing:-1px}.c #choices button{border-radius:8px;background:#131e1dd9;font-weight:550}.c #choices button:first-child{background:#efbb65;color:#17170e}.c #choices button:first-child b{color:inherit}.c header strong{font-family:Georgia;color:var(--accent)}
+@media(max-width:1120px){nav{width:94%}}
+@media(max-width:720px){nav{padding:8px 0}nav span{display:none}nav div{width:100%}nav button{flex:1;padding:0 3px;font-size:13px}header{padding:9px 14px}header strong{font-size:15px}small,.tag{font-size:11px;letter-spacing:1px}section,.b section{display:flex;flex-direction:column}main{width:96%;margin-bottom:8px}figure,.a figure,.b figure,.c figure{order:0;min-height:0;height:clamp(140px,24svh,260px)}.a figure{margin:12px 12px 0}.b figure{margin:20px 20px 0;border-width:6px;transform:rotate(1deg)}.b{font-size:18px}.c figure{position:relative;inset:auto;height:32svh}.c figure:after{background:linear-gradient(0deg,#0e1616,transparent 72%)}.c article{margin-top:-64px;background:none}article,.c article{padding:16px;width:100%}h1,.a h1{font-size:30px;margin:6px 0}p{margin:10px 0 16px;line-height:1.4}#choices{gap:7px}#choices button{padding:10px;font-size:15px}footer{position:sticky;bottom:0;background:var(--bg);padding-bottom:max(6px,env(safe-area-inset-bottom))}main{overflow:clip}footer button{gap:4px;font-size:12px;flex-direction:column}footer svg{width:19px;height:19px}}
+</style>
+<nav><span>ПЛОВГЕН 1.4 · МАКЕТЫ</span><div id="themes"><button>Терминал</button><button>Дневник</button><button>Кино</button></div></nav>
+<main class="c"><header><strong>ПЛОВГЕН</strong><small>УБЕЖИЩЕ №88</small></header>
+<section><figure><img alt=""></figure><article><div class="tag">Ташкент · Глава II</div><h1></h1><p id="story"></p><div id="choices"></div></article></section>
+<footer></footer><dialog><div class="line"><h2></h2><button aria-label="Закрыть" onclick="this.closest('dialog').close()">×</button></div><div id="panel"></div></dialog></main>
+<script>
+const $=q=>document.querySelector(q), modal=$('dialog'), panel=$('#panel');
+const icons=['M5 10a7 7 0 0 1 14 0v11H5z M9 4V2h6v2 M8 20v-7h8v7 M8 9h8','M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3z M9 2v17 M15 5v17','M5 3h15v18H5z M3 7h4 M3 12h4 M3 17h4 M10 8h6 M10 12h5','M4 10a8 8 0 1 1 1 7 M4 4v6h6'];
+const tabs=['Рюкзак','Карта','Журнал','Сначала'];
+let page=0,route=false,onion=false,loot=false,shield=false;
+function theme(i){$('main').className='abc'[i];[...$('#themes').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i));history.replaceState(null,'','#'+['terminal','journal','cinema'][i])}
+Array.from($('#themes').children).forEach((b,i)=>b.onclick=()=>theme(i));
+function action(parent,label,fn,num){let b=document.createElement('button');b.className='entry';if(num)b.innerHTML='<b>0'+num+'</b>';b.append(label);b.onclick=fn;parent.append(b)}
+function go(n){
+ page=n;if(modal.open)modal.close();
+ const scenes=[
+ [1,'Развалины Чорсу','Ветер гонит по базару обугленные лепёшки. Под куполом мигает огонь. На стене кто-то выцарапал: «Плов начинается с лука. Но не всякий лук ведёт к вкусу…»'],
+ [3,'Купол Чорсу','На востоке дымит чайхана. По дороге к ней старик катит тележку с кастрюлями. На флажке знакомый знак Плова Единства. Путь отмечен на карте.'],
+ [4,'Лавка специй',onion?'Палатка опустела. В рюкзаке тихо пульсирует Луковица Памяти.':'Торговец вдыхает запах твоего рюкзака. «За горсть барбариса отдам Луковицу Памяти. Забудешь, куда положил, — сама напомнит».'],
+ [2,'Подземный переход',loot?'Ящик «Барбарис HQ» пуст. В темноте по-прежнему пахнет уксусом.':'Ты тянешься к ящику «Барбарис HQ». Звенит проволока. С потолка срывается металлический клык. В руках у тебя только крышка от казана.'],
+ [3,'Путь открыт','Тележка скрипит за поворотом. Теперь у тебя есть припасы и дорога к чайхане. Здесь заканчивается пробная сцена. Попробуй другой стиль вверху.'],
+ [2,'Ловушка',shield?'Клык ударяет в крышку. Вмятина глубокая, зато теперь у тебя есть щит и ещё одна горсть барбариса.':'Ты перекатываешься под стеллаж. В кармане звенят десять найденных крышек. Барбарис тоже удалось спасти.']
+ ];
+ let [im,title,body]=scenes[n];$('img').src='images/scene_2_'+im+'.webp';$('h1').textContent=title;$('#story').textContent=body;
+ let box=$('#choices');box.replaceChildren();let add=(s,f)=>action(box,s,f,box.childElementCount+1);
+ if(n===0){
+ if(!route)add('Подняться на купол',()=>{route=true;go(1)});
+ if(!onion)add('Зайти к торговцу специями',()=>go(2));
+ if(!loot)add('Спуститься в переход',()=>go(3));
+ if(route&&(loot||onion))add('Отправиться в чайхану',()=>go(4))
+ }else if(n===3&&!loot){
+ for(let flag of [true,false]) add(flag?'Прикрыться крышкой':'Уйти перекатом',()=>{shield=flag;loot=true;go(5)})
+ }else{
+ if(n===2&&!onion)add('Обменять барбарис на луковицу',()=>{onion=true;go(2)});
+ add(n===4?'Пройти сцену заново':'Вернуться на базар',n===4?reset:()=>go(0))
+ }
+ window.scrollTo(0,0)
+}
+function reset(){route=loot=onion=shield=false;go(0)}
+function openPanel(i){
+ $('h2').textContent=tabs[i];panel.replaceChildren();
+ function row(v){let el=document.createElement('div');el.className='row';el.textContent=v;panel.append(el)}
+ if(i===0){row('Армейский котелок');let count=1+Number(loot)-Number(onion);if(count)row('Барбарис × '+count);if(onion)row('Луковица Памяти · подсказывает верный аромат');if(loot)row(shield?'Крышка-щит':'Крышки × 10')}
+ if(i===1){
+ row('Убежище №88 → Чорсу → Чайхана');
+ if(page===3&&!loot)row('Сначала уклонись от ловушки.');
+ else {for(let [n,label] of ['Базар','Купол','Лавка','Переход','Чайхана'].entries()){if(n===4&&!(route&&(onion||loot)))continue;action(panel,(page===n?'● ':'')+label,()=>{if(n===1)route=true;go(n)})}}}
+ if(i===2){row('Плов Единства · добраться до чайханы');row((route?'✓ ':'○ ')+'Разведать дорогу с купола');row((onion||loot?'✓ ':'○ ')+'Добыть припасы в лавке или переходе')}
+ if(i===3){row('Начать пробную сцену заново? Сохранения основной игры останутся на месте.');action(panel,'Начать заново',reset)}
+ modal.showModal()
+}
+tabs.forEach((s,i)=>{let b=document.createElement('button');b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+icons[i]+'"/></svg>'+s;b.onclick=()=>openPanel(i);$('footer').append(b)});
+go(0);theme(location.hash==='#terminal'?0:location.hash==='#journal'?1:2)
+</script></html>
