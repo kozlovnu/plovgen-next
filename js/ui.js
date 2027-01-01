@@ -13,7 +13,7 @@ function write(key,value){
  try{localStorage.setItem('plovgen14.'+key,JSON.stringify(value))}catch{offline=true}
 }
 function chapter(id){
- if(id==="scene_6_letter"||id==="scene_6_radio")return 7;
+ if(id.startsWith('tm_')||id==="scene_6_letter"||id==="scene_6_radio")return 7;
  if(/^scene_/.test(id))return [0,1,2,3,5,6,8,9][+id[6]];
  return id==='kabuli'?9:['termez','crossing','departure'].includes(id)?7:4
 }
@@ -41,7 +41,7 @@ function save(k){write(k,{state,sceneId:current,time:Date.now()})}
 function home(){
  modal.close();current='';$('main').classList.add('home');$('#scene-image').className='dim';
  $('#scene-image').innerHTML='<img src="images/scene_2_1.webp" alt="">';
- $('#location').textContent='Узбекистан · Версия 1.5';$('#scene-title').textContent='Пловген';
+ $('#location').textContent='Узбекистан · Версия 1.6';$('#scene-title').textContent='Пловген';
  $('#scene-text').textContent='Разыщи рецепт Плова Единства и собери враждующие кланы за одним столом.';
  choices.replaceChildren();const v=saved('auto');
  if(v)button(choices,'Продолжить · '+places[chapter(v.sceneId)],()=>restore(v));
@@ -148,6 +148,7 @@ function journal(){
  line('Плов Единства',current==='scene_7_end'?'Путешествие завершено':goals[c]);
  button(panel,"Репутация у фракций",clanBook);
  samiraNotes();
+ caravanNotes();
  const task=(ok,msg)=>line((ok?'✓ ':'○ ')+msg);
  if(c===1){task(s.visitedBasement,'Забрать специи в подвале');task(s.visitedRadio,'Проверить радиорубку')}
  if(c===2){task(s.knowsDirection,'Осмотреть купол');task(s.hasOnion||s.bunkerLooted,'Добыть припасы в лавке или переходе')}
@@ -161,6 +162,7 @@ function journal(){
 function boot(){
  if(Object.keys(scenes).length!==76)return loadError();
  installClans();
+ installTermez();
  installSamira();
  $('#menu').onclick=menu;$('#close').onclick=()=>modal.close();
  $('main').classList.toggle('large',!!read('big'));

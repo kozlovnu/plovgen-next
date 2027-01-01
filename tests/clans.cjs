@@ -4,7 +4,7 @@ const elements={};
 function el(){return {classList:{add(){},remove(){},toggle(){}},children:[],get childElementCount(){return this.children.length},set innerHTML(x){this.children=[]},appendChild(a){this.append(a)},append(...a){this.children.push(...a)},replaceChildren(){this.children=[]},close(){this.open=false},showModal(){this.open=true},insertAdjacentHTML(){}}}
 const document={querySelector:q=>elements[q]??=el(),getElementById:id=>document.querySelector('#'+id),createElement:el};
 const context=vm.createContext({document,window:{scrollTo(){}},localStorage:{getItem(){},setItem(){}},assert,console});
-const src=['js/script.js','js/samira.js','js/clans.js','js/ui.js',...fs.readdirSync('scenes').filter(f=>f.endsWith('.js')).map(f=>'scenes/'+f)].map(f=>fs.readFileSync(f,'utf8')).join('\n');
+const src=['js/script.js','js/samira.js','js/clans.js','js/termez.js','js/ui.js',...fs.readdirSync('scenes').filter(f=>f.endsWith('.js')).map(f=>'scenes/'+f)].map(f=>fs.readFileSync(f,'utf8')).join('\n');
 vm.runInContext(src+'\n('+test.toString()+')()',context);
 function test(){
  boot();
@@ -47,6 +47,31 @@ function test(){
   state={meal:'болани'};renderScene(id);choices.children.at(-1).onclick();assert.equal(current,'scene_7_end');
   state={meal:'болани',samira:true,trust:0};renderScene(id);choices.children.at(-1).onclick();assert.equal(current,'scene_7_after');
  }
- assert.equal(read('ends').length,8);
- console.log('OK: 64 routes, trade, saves, 8 endings with and without Samira,',Object.keys(scenes).length,'scenes')
+ assert.equal(read('ends').length,9);
+ for(const [route,rep,money] of [['voice',2,6],['proof',1,6],['grab',-1,6],['buy',0,0],['deal',-5,18],['solo',0,6]]){
+  state={samira:route!=='solo',trust:0,caps:6};
+  renderScene('scene_5_exit');click('Термез');click('болани');click('Записать');
+  assert.equal(chapter(current),7);
+  if(['proof','solo'].includes(route)){
+   click('накладную');click('Забрать');save(2);resetState();restore(saved(2));assert(state.bill);
+   click('бампер');click('Вернуться');click('Открыть кузов');click('Показать');
+  }else{
+   click('Открыть кузов');
+   if(route==='buy')click('Вернуть шафран');
+   else if(route==='deal')click('Взять 12');
+   else {click('Довериться');click(route==='voice'?'заслонить':'Перебить')}
+  }
+  save(2);resetState();restore(saved(2));
+  assert.equal(purse(),money);assert.equal(state.trust,rep);
+  click('Вернуться к Фариде');click('Ехать в Бухару');
+  assert.equal(current,state.samira?'scene_6_letter':'scene_6_start');
+  if(state.samira)click(route==='deal'?'проводника':'Отдать');
+  renderScene('scene_7_choice_recipe');
+  const unlocked=['voice','proof','solo'].includes(route);
+  assert.equal(choices.children.some(b=>b.children.at(-1).includes('шафрановый')),unlocked);
+  click(unlocked?'шафрановый':'кабули');choices.children.at(-1).onclick();
+  if(route==='deal'){click('тетрадь');assert.equal(state.pair,'theft')}
+  if(route==='voice'){click('чайхану');assert.equal(state.pair,'tea')}
+ }
+ console.log('OK: 64 routes, trade, saves, 9 endings with and without Samira,',Object.keys(scenes).length,'scenes')
 }
