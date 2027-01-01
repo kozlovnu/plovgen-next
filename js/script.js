@@ -1,6 +1,6 @@
 
 // Версия файлов: меняем при каждом обновлении, чтобы браузер не брал старые сцены
-const VERSION = "14";
+const VERSION = "150";
 
 const scenes = {};
 let state = {};
@@ -51,7 +51,7 @@ function renderScene(sceneId) {
     const btn = document.createElement("button");
     const num=document.createElement('b');
     num.textContent=String(choicesDiv.childElementCount+1).padStart(2,'0');
-    btn.append(num,choice.text);
+    btn.append(num,resolve(choice.text));
     btn.onclick = () => {
       if (choice.setFlags) Object.assign(state, choice.setFlags);
       if (choice.effect) choice.effect();

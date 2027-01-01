@@ -41,7 +41,7 @@ function save(k){write(k,{state,sceneId:current,time:Date.now()})}
 function home(){
  modal.close();current='';$('main').classList.add('home');$('#scene-image').className='dim';
  $('#scene-image').innerHTML='<img src="images/scene_2_1.webp" alt="">';
- $('#location').textContent='Узбекистан · Версия 1.4.1';$('#scene-title').textContent='Пловген';
+ $('#location').textContent='Узбекистан · Версия 1.5';$('#scene-title').textContent='Пловген';
  $('#scene-text').textContent='Разыщи рецепт Плова Единства и собери враждующие кланы за одним столом.';
  choices.replaceChildren();const v=saved('auto');
  if(v)button(choices,'Продолжить · '+places[chapter(v.sceneId)],()=>restore(v));
@@ -92,6 +92,7 @@ function inventory(){
  line('Армейский котелок','Выдержал войну. Выдержит и ужин.','scene_1_1');
  if(s.barberry)line('Барбарис × '+s.barberry,'Для обмена на Чорсу или дара Ордену.','scene_1_2');
  if(s.hasOnion)line('Луковица Памяти','Нагревается возле нужной специи.','scene_2_stall_give_barberry');
+ goods();
  if(s.caps)line('Крышки × '+s.caps,'Деньги Пустоши.','scene_2_bunker_roll');
  if(s.hasShield)line('Крышка-щит','Смягчает удар ковша.','scene_2_bunker_shield');
  if(s.hasCumin)line('Тмин','Подарок Зирыча для торговли в Ургуте.','scene_3_5');
@@ -114,6 +115,7 @@ function stats(){
 }
 function character(){
  openBox('Пловген');const v=stats();
+ button(panel,"Фракции · союзников "+friends().length+" из 6",clanBook);
  for(const [k,t] of Object.entries({health:'Здоровье',food:'Сытость',charm:'Харизма',cook:'Кулинария',nose:'Обоняние'})){
  line(t+' · '+v[k]+' / 5');let bar=document.createElement('div');bar.className='track';
  for(let i=0;i<5;i++){const m=document.createElement('i');if(i<v[k])m.className='on';bar.append(m)}panel.append(bar)
@@ -144,6 +146,7 @@ function mapView(){
 function journal(){
  openBox('Журнал');const s=state,c=chapter(current);
  line('Плов Единства',current==='scene_7_end'?'Путешествие завершено':goals[c]);
+ button(panel,"Репутация у фракций",clanBook);
  samiraNotes();
  const task=(ok,msg)=>line((ok?'✓ ':'○ ')+msg);
  if(c===1){task(s.visitedBasement,'Забрать специи в подвале');task(s.visitedRadio,'Проверить радиорубку')}
@@ -157,6 +160,7 @@ function journal(){
 }
 function boot(){
  if(Object.keys(scenes).length!==76)return loadError();
+ installClans();
  installSamira();
  $('#menu').onclick=menu;$('#close').onclick=()=>modal.close();
  $('main').classList.toggle('large',!!read('big'));
