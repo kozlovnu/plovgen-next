@@ -19,6 +19,49 @@ dialog{background:var(--bg);color:var(--ink);border:1px solid var(--rule);width:
 .c{--bg:#0e1616;--ink:#fff8e9;--accent:#efbb65;--rule:#ffeecc47;border-radius:18px}.c section{position:relative;display:block}.c figure{position:absolute;inset:0 0 0 28%;min-height:0}.c img{object-position:center 36%;filter:brightness(1.9)}.c figure:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0e1616,transparent 85%),linear-gradient(0deg,#0e161688,transparent)}.c article{width:57%;background:linear-gradient(90deg,#0e1616 48%,transparent)}.c h1{font-family:Georgia;letter-spacing:-1px}.c #choices button{border-radius:8px;background:#131e1dd9;font-weight:550}.c #choices button:first-child{background:#efbb65;color:#17170e}.c #choices button:first-child b{color:inherit}.c header strong{font-family:Georgia;color:var(--accent)}
 @media(max-width:1120px){nav{width:94%}}
 @media(max-width:720px){nav{padding:8px 0}nav span{display:none}nav div{width:100%}nav button{flex:1;padding:0 3px;font-size:13px}header{padding:9px 14px}header strong{font-size:15px}small,.tag{font-size:11px;letter-spacing:1px}section,.b section{display:flex;flex-direction:column}main{width:96%;margin-bottom:8px}figure,.a figure,.b figure,.c figure{order:0;min-height:0;height:clamp(140px,24svh,260px)}.a figure{margin:12px 12px 0}.b figure{margin:20px 20px 0;border-width:6px;transform:rotate(1deg)}.b{font-size:18px}.c figure{position:relative;inset:auto;height:32svh}.c figure:after{background:linear-gradient(0deg,#0e1616,transparent 72%)}.c article{margin-top:-64px;background:none}article,.c article{padding:16px;width:100%}h1,.a h1{font-size:30px;margin:6px 0}p{margin:10px 0 16px;line-height:1.4}#choices{gap:7px}#choices button{padding:10px;font-size:15px}footer{position:sticky;bottom:0;background:var(--bg);padding-bottom:max(6px,env(safe-area-inset-bottom))}main{overflow:clip}footer button{gap:4px;font-size:12px;flex-direction:column}footer svg{width:19px;height:19px}}
+@font-face {
+  font-family: 'Rubik Dirt';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(fonts/rubik-dirt-cyrillic-400-normal.woff2) format(woff2);
+  unicode-range: U+20, U+A0, U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+@font-face {
+  font-family: 'Roboto Condensed Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(fonts/roboto-condensed-cyrillic-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0, U+D, U+20, U+A0, U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116;
+}
+
+
+@font-face {
+  font-family: 'Roboto Condensed Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(fonts/roboto-condensed-latin-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0, U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+1FA-1FB, U+2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303, U+309, U+323, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
+}
+
+.c,.c footer button,.c small,.c .tag,.c #choices b{font-family:'Roboto Condensed Variable',sans-serif}
+.c{font-size:19px;line-height:1.45}
+.c h1,.c header strong,.c h2{font-family:'Rubik Dirt',Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.015em;text-wrap:balance}
+.c h1{font-size:clamp(38px,4.6vw,58px);line-height:1.03;text-shadow:0 3px 6px #0006}
+.c header strong{font-size:24px;letter-spacing:.06em}
+.c .tag,.c small{font-weight:700;letter-spacing:.16em;font-size:13px}
+.c #choices button,.c dialog button.entry{font-size:18px;font-weight:600;line-height:1.2}
+.c footer button{font-size:16px}
+@media(max-width:720px){
+.c{font-size:18px}
+.c h1{font-size:clamp(29px,8.6vw,40px)}
+.c header strong{font-size:20px}
+.c .tag,.c small{font-size:12px}
+.c footer button{font-size:14px}
+.c #choices button{font-size:17px}
+}
 </style>
 <nav><span>ПЛОВГЕН 1.4 · МАКЕТЫ</span><div id="themes"><button>Терминал</button><button>Дневник</button><button>Кино</button></div></nav>
 <main class="c"><header><strong>ПЛОВГЕН</strong><small>УБЕЖИЩЕ №88</small></header>
