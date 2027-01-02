@@ -1,6 +1,6 @@
 
 // Версия файлов: меняем при каждом обновлении, чтобы браузер не брал старые сцены
-const VERSION = "201";
+const VERSION = "230";
 
 const scenes = {};
 let state = {};
@@ -18,7 +18,7 @@ function loadScenes(sceneIds, onComplete) {
   let loaded = 0;
   sceneIds.forEach(id => {
     const script = document.createElement("script");
-    script.src = `scenes/${id}.js?v=${VERSION}`;
+    script.src = `scenes/${id}.js?v=${id==="road"?VERSION:"201"}`;
     const done = () => {
       loaded++;
       if (loaded === sceneIds.length && onComplete) onComplete();
@@ -39,7 +39,9 @@ function renderScene(sceneId) {
   document.getElementById("scene-text").innerHTML = resolve(scene.text);
   const imageDiv = document.getElementById("scene-image");
   imageDiv.className = sceneId === "scene_2_start" ? "dim" : "";
-  imageDiv.innerHTML = scenePicture(scene.img || fallbackImage(sceneId));
+  imageDiv.innerHTML = scenePicture(scene.img);
+  const frame = imageDiv.querySelector?.('img');
+  if (frame) frame.alt = titleOf(sceneId);
 
 
   const choicesDiv = document.getElementById("scene-choices");

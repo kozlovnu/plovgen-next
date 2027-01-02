@@ -123,3 +123,11 @@ dialog h2{color:var(--accent);font-size:26px}dialog .line{position:sticky;top:-1
 .atlas .available{border:1px solid var(--accent);box-shadow:0 0 12px #ecb45344}
 .atlas .now{color:#111;background:var(--accent)}
 @media(max-width:365px){.atlas button{font-size:11px;padding:2px;min-height:26px}}
+
+/* Испытания Ордена. Вертикальные росписи показываем целиком. */
+.c figure img:is([src*="/v23/6_ingredient_"],[src*="/v23/6_step"],[src*="/v23/6_tool_"],[src$="/6_mind_plain.webp"]){
+ object-fit:contain;object-position:center;background:#0e1616;
+}
+@media(max-width:720px){
+ .c figure:has(img[src*="/v23/"]) img{object-position:center}
+}

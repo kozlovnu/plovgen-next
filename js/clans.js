@@ -95,8 +95,8 @@ function installClans(){
   const ready=()=>i===0?state.barberry>0:i===1?state.sieve:state.drive;
   s[id]={name:d.name,img:'images/'+d.img+'.webp',text:()=>d.prompt+
    (state.samira&&!state.left?'<br><br><i>Самсушка: «'+d.voice+'»</i>':'')+
-   '<br><br>Выбрать сторону — 6 крышек, союзник и враг. Примирить кланы — 3 крышки и два союзника.'+
-   (ready()?'':'<br>Для примирения понадобится '+d.item+'.'),
+   '<br><br>Одна сторона · +6 крышек и враг. Мир · +3 крышки и два союзника.'+
+   (ready()?'':'<br>Для мира нужен предмет · '+d.item+'.'),
    choices:d.picks.map((text,j)=>({text,condition:()=>j!==2||ready(),nextScene:done,effect:()=>{
     if(verdict(i)!=null)return;
     if(j===2){if(i===0)spendBarberry();else state[i===1?'sieve':'drive']=false}

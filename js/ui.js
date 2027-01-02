@@ -42,7 +42,7 @@ function save(k){write(k,{state,sceneId:current,time:Date.now()})}
 function home(){
  modal.close();current='';$('main').classList.add('home');$('#scene-image').className='dim';
  $('#scene-image').innerHTML=scenePicture('images/'+(duo||portrait)+'.webp');
- $('#location').textContent='Узбекистан · Версия 2.2';$('#scene-title').textContent='Пловген';
+ $('#location').textContent='Узбекистан · Версия 2.3';$('#scene-title').textContent='Пловген';
  fitHeading();
  $('#scene-text').textContent='Разыщи рецепт Плова Единства и собери враждующие кланы за одним столом.';
  choices.replaceChildren();const v=saved('auto');
@@ -174,7 +174,6 @@ function boot(){
  installWorld();
  installSamira();
  installArena();
- installArt();
  $('#menu').onclick=menu;$('#close').onclick=()=>modal.close();
  $('main').classList.toggle('large',!!read('big'));
  icons[3]='M12 3a4 4 0 1 1 0 8 4 4 0 1 1 0-8 M4 21v-2a8 6 0 0 1 16 0v2z';
@@ -197,6 +196,7 @@ function boot(){
   nextScene:'scene_5_mask_result',
   effect:()=>{state.hasCumin=false;state.hasFakeGarlic=true}
  });
+ installFrames();
  home()
 }
 

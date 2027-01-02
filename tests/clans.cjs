@@ -10,17 +10,47 @@ vm.runInContext(src+'\n('+test.toString()+')()',context);
 function test(){
  boot();
  for(const [id,s] of Object.entries(scenes)){assert(s.img===samiraPortrait||s.img?.startsWith("images/e/"),id);assert(fs.existsSync(scenePicture(s.img).split('"')[3]),s.img)}
+ const frames=new Set();
+ function inspectFrame(src){
+  assert(!frames.has(src),'Duplicate frame '+src);
+  frames.add(src);assert(fs.existsSync(src),src)
+ }
+ for(const [id,scene] of Object.entries(scenes)){
+  if(id!=='scene_7_pair')inspectFrame(scene.img);
+  for(const choice of scene.choices)if(choice.nextScene)assert(scenes[choice.nextScene],id+' → '+choice.nextScene)
+ }
+ for(const pair of Object.keys(personalEnds)){state.pair=pair;inspectFrame(scenes.scene_7_pair.img)}
+ console.log('OK:',frames.size,'unique frames');
  const click=key=>{
   const b=choices.children.find(x=>x.children.at(-1).includes(key));
   assert(b,current+' / '+key);b.onclick()
  };
+ // ROUTE
+ // Весь пролог, встреча и вход в Ургут с перезагрузкой каждого кадра.
+ resetState();renderScene('scene_0_1');
+ const seen=new Set();
+ function advance(label){
+  const before=resolve(scenes[current].text),frame=scenes[current].img;
+  assert(before&&!before.includes('undefined'),current);
+  assert(before.replace(/<[^>]+>/g,'').trim().length<330,current);
+  const at=current;
+  save(3);resetState();restore(saved(3));
+  assert.equal(current,at);assert.equal(resolve(scenes[current].text),before);
+  assert.equal(scenes[current].img,frame);seen.add(frame);
+  click(label)
+ }
+ for(let step=0;current!=='scene_1_start'&&step<14;step++)advance('');
+ assert.equal(current,'scene_1_start');assert.equal(seen.size,10);
+ for(const label of ['подвал','Вернуться','радиорубку','Вернуться','шлюзу','открыть','Выйти','Вспомнить','Обнять','Перевернуть','Обещать','Осмотреть Чорсу','купол','Вернуться','палатке','Отдать барбарис','Вернуться','Попробовать','Продолжить','Войти','правду','потере','Покинуть','Задержаться','Узнать голос','Трижды','мотоциклу','Сразу','Кивнуть','Б','Очищенные','Отдать другу','Ургут','между рядами','зеркалом','Принять'])advance(label);
+ assert(state.hasMemoryGift&&state.samira&&state.truthful&&state.promise);
+ console.log('OK:',seen.size,'distinct frames on save/restore route');
  function buy(){
   const b=panel.children.find(x=>x.textContent==='Купить');
   assert(b&&!b.disabled);b.onclick()
  }
  resetState();renderScene('scene_2_start');state.barberry=1;
  click('споре');click('морс');click('Вернуться');assert.equal(purse(),3);
- click('подземному');click('перекатиться');click('Вернуться');assert.equal(purse(),13);
+ click('подземному');click('Приподнять');click('перекатиться');click('Вернуться');assert.equal(purse(),13);
  click('лавка');buy();buy();assert.equal(purse(),5);assert(state.drive&&state.sieve);
  assert.equal(state.barberry,1);save(1);resetState();restore(saved(1));
  assert.equal(purse(),5);assert(state.drive&&state.sieve);
@@ -79,7 +109,7 @@ function test(){
  assert(!choices.children.some(x=>x.children.at(-1).includes('Пар Самсушки')));
  for(const [route,rep,money] of [['voice',2,6],['proof',1,6],['grab',-1,6],['buy',0,0],['deal',-5,18],['solo',0,6]]){
   state={samira:route!=='solo',trust:0,caps:6};
-  renderScene('scene_5_exit');click('Термез');click('болани');click('Записать');
+  renderScene('scene_5_exit');click('Термез');click('болани');click('Записать');if(state.samira)click('Заглянуть следом');
   assert.equal(chapter(current),7);
   if(['proof','solo'].includes(route)){
    click('накладную');click('Забрать');save(2);resetState();restore(saved(2));assert(state.bill);
@@ -98,7 +128,7 @@ function test(){
   renderScene('scene_7_choice_recipe');
   const unlocked=['voice','proof','solo'].includes(route);
   assert.equal(choices.children.some(b=>b.children.at(-1).includes('шафрановый')),unlocked);
-  click(unlocked?'шафрановый':'кабули');choices.children.at(-1).onclick();
+  click(unlocked?'шафрановый':'кабули');if(unlocked)click('Дождаться');choices.children.at(-1).onclick();
   if(route==='deal'){click('тетрадь');assert.equal(state.pair,'theft')}
   if(route==='voice'){click('чайхану');assert.equal(state.pair,'tea')}
  }
@@ -111,13 +141,14 @@ function test(){
    for(const n of order){
     ride(leads[n]);
     if(current.startsWith('roam_event'))choices.children[0].onclick();
+    if(n!=='1')choices.children[0].onclick();
     choices.children[(mask>>n)&1].onclick();
     save(2);resetState();restore(saved(2));const cash=purse();
     ride(leads[n]);assert.equal(purse(),cash);assert.equal(choices.children.length,2)
    }
    assert.equal(evidence(),3);click('Продолжить сюжет');assert.equal(current,'scene_2_start');
    assert.equal(state.trust,mask&2?1:3);
-   renderScene('scene_7_start');click('пульт');click('родителей');
+   renderScene('scene_7_start');click('пульт');click('запись взрыва');click('Проверить журнал');click('родителей');click('тремя ударами');
    const cash=purse();click(mask&1?'Оставить пульт':'Раздать ключ');
    if(mask&1){assert.equal(purse(),cash+12);assert(!choices.children.some(b=>b.children.at(-1).includes('прямом эфире')))}
    else{click('прямом эфире');click('Финал');assert.equal(current,'scene_7_after')}
@@ -160,7 +191,7 @@ function test(){
  for(const [i,signal] of ['tap','truth','joke'].entries()){
   for(const [j,outcome] of ['date',i===2?'sorry':'friends','silent'].entries()){
    state={samira:true,trust:2};renderScene('scene_3_start');
-   click('правду');click('потере');click('Покинуть');click('Задержаться');
+   click('Войти в чайхану');click('правду');click('потере');click('Покинуть');click('Задержаться');click('Узнать голос');
    choices.children[i].onclick();assert.equal(state.signal,signal);
    const trust=2+[1,0,-1][i];assert.equal(state.trust,trust);
    save(1);resetState();restore(saved(1));click('мотоциклу');
