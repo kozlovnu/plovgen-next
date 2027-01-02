@@ -3,11 +3,13 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const elements={};
 function el(){return {classList:{add(){},remove(){},toggle(){}},children:[],get childElementCount(){return this.children.length},set innerHTML(x){this.children=[]},appendChild(a){this.append(a)},append(...a){this.children.push(...a)},replaceChildren(){this.children=[]},close(){this.open=false},showModal(){this.open=true},insertAdjacentHTML(){}}}
 const document={querySelector:q=>elements[q]??=el(),getElementById:id=>document.querySelector('#'+id),createElement:el};
-const context=vm.createContext({document,window:{scrollTo(){}},localStorage:{getItem(){},setItem(){}},assert,console});
-const src=['js/script.js','js/samira.js','js/clans.js','js/termez.js','js/arena.js','js/ui.js',...fs.readdirSync('scenes').filter(f=>f.endsWith('.js')).map(f=>'scenes/'+f)].map(f=>fs.readFileSync(f,'utf8')).join('\n');
+document.querySelector('main').dataset={portrait:'plovgen-e',duo:'duo-e'};
+const context=vm.createContext({document,fs,window:{scrollTo(){}},localStorage:{getItem(){},setItem(){}},assert,console});
+const src=['js/script.js','js/samira.js','js/clans.js','js/termez.js','js/arena.js','js/art.js','js/world.js','js/ui.js',...fs.readdirSync('scenes').filter(f=>f.endsWith('.js')).map(f=>'scenes/'+f)].map(f=>fs.readFileSync(f,'utf8')).join('\n');
 vm.runInContext(src+'\n('+test.toString()+')()',context);
 function test(){
  boot();
+ for(const [id,s] of Object.entries(scenes)){assert(s.img===samiraPortrait||s.img?.startsWith("images/e/"),id);assert(fs.existsSync(scenePicture(s.img).split('"')[3]),s.img)}
  const click=key=>{
   const b=choices.children.find(x=>x.children.at(-1).includes(key));
   assert(b,current+' / '+key);b.onclick()
@@ -47,7 +49,7 @@ function test(){
   state={meal:'болани'};renderScene(id);choices.children.at(-1).onclick();assert.equal(current,'scene_7_end');
   state={meal:'болани',samira:true,trust:0};renderScene(id);choices.children.at(-1).onclick();assert.equal(current,'scene_7_after');
  }
- assert.equal(read('ends').length,9);
+ assert.equal(read('ends').length,10);
  for(const solo of [true,false]){
   state={hurt:true,samira:!solo,trust:2};
   for(const b of bosses){
@@ -100,5 +102,31 @@ function test(){
   if(route==='deal'){click('тетрадь');assert.equal(state.pair,'theft')}
   if(route==='voice'){click('чайхану');assert.equal(state.pair,'tea')}
  }
- console.log('OK: 64 routes, trade, saves, 9 endings with and without Samira,',Object.keys(scenes).length,'scenes')
+ // World tests
+ const originalRandom=Math.random;
+ for(const order of ['012','021','102','120','201','210']){
+  for(let mask=0;mask<8;mask++){
+   restore({sceneId:'scene_2_start',state:{samira:true,trust:2,barberry:1,visits:[1,2]}});
+   Math.random=()=>mask%2?0:.99;
+   for(const n of order){
+    ride(leads[n]);
+    if(current.startsWith('roam_event'))choices.children[0].onclick();
+    choices.children[(mask>>n)&1].onclick();
+    save(2);resetState();restore(saved(2));const cash=purse();
+    ride(leads[n]);assert.equal(purse(),cash);assert.equal(choices.children.length,2)
+   }
+   assert.equal(evidence(),3);click('Продолжить сюжет');assert.equal(current,'scene_2_start');
+   assert.equal(state.trust,mask&2?1:3);
+   renderScene('scene_7_start');click('пульт');click('родителей');
+   const cash=purse();click(mask&1?'Оставить пульт':'Раздать ключ');
+   if(mask&1){assert.equal(purse(),cash+12);assert(!choices.children.some(b=>b.children.at(-1).includes('прямом эфире')))}
+   else{click('прямом эфире');click('Финал');assert.equal(current,'scene_7_after')}
+  }
+ }
+ state={};renderScene('scene_5_exit');Math.random=()=>.99;
+ for(const k of Object.keys(towns).slice(3)){ride(k);choices.children[0].onclick();ride(k)}
+ assert.equal(purse(),21);click('Продолжить сюжет');assert.equal(current,'scene_5_exit');
+ Math.random=originalRandom;
+ console.log('OK: 48 investigation paths, old saves, 7 jobs, 10 stops');
+ console.log('OK: 64 routes, trade, saves, 10 endings with and without Samira,',Object.keys(scenes).length,'scenes')
 }

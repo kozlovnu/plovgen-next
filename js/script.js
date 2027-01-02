@@ -1,6 +1,6 @@
 
 // Версия файлов: меняем при каждом обновлении, чтобы браузер не брал старые сцены
-const VERSION = "170";
+const VERSION = "201";
 
 const scenes = {};
 let state = {};
@@ -35,10 +35,11 @@ function renderScene(sceneId) {
   if (!scene) { alert("Сцена не загрузилась. Обнови страницу."); return; }
   enterScene(sceneId);
   document.getElementById("scene-title").innerText = titleOf(sceneId);
+  fitHeading();
   document.getElementById("scene-text").innerHTML = resolve(scene.text);
   const imageDiv = document.getElementById("scene-image");
   imageDiv.className = sceneId === "scene_2_start" ? "dim" : "";
-  imageDiv.innerHTML = `<img src="${scene.img || fallbackImage(sceneId)}" alt="" onerror="this.parentNode.className='no-image'">`;
+  imageDiv.innerHTML = scenePicture(scene.img || fallbackImage(sceneId));
 
 
   const choicesDiv = document.getElementById("scene-choices");

@@ -57,7 +57,7 @@ dialog{background:var(--bg);color:var(--ink);border:1px solid var(--rule);width:
 .c #scene-choices button{font-size:17px}
 }
 body{background:#080e0e;padding:3vh 0}main{margin-bottom:0}header small{margin-right:auto;margin-left:12px}#menu{font-weight:600;color:var(--accent)}
-.c h1{font-size:clamp(34px,4vw,54px);overflow-wrap:anywhere;line-height:1.04}
+.c h1{font-size:clamp(34px,4vw,54px);overflow-wrap:normal;line-height:1.04}
 .c article{background:linear-gradient(90deg,#0e1616 45%,#0e1616ad 86%,transparent);min-height:60svh}
 .c img{filter:brightness(1.22)}.c .dim img{filter:brightness(1.92)}
 .c figure{overflow:hidden}.c figure img{object-position:center 42%}
@@ -83,8 +83,43 @@ dialog h2{color:var(--accent);font-size:26px}dialog .line{position:sticky;top:-1
 .duel strong{float:right;font-variant-numeric:tabular-nums}
 .duel>span{display:block;background:#394441;height:7px;border-radius:4px;overflow:hidden;margin-top:4px}
 .duel i{display:block;height:100%}
-.c[data-portrait] figure img[src="images/hero.webp"]{filter:none;object-position:50% 12%}
+.c[data-duo] figure img:is(.both,.samira,.plovgen),.c[data-duo].home figure img{filter:none;object-position:50% 12%}
+.c[data-duo] figure img.plovgen,.c dialog .avatar img.plovgen{width:222%;left:-30%;object-position:36% 4%}
+.c[data-duo] figure img.samira,.c dialog .avatar img.samira{width:222%;left:-98%;object-position:67% 18%}
+.c dialog .row .avatar{position:relative;display:block;flex:0 0 64px;height:72px;overflow:hidden;border-radius:8px}
+.c dialog .avatar img:is(.plovgen,.samira){position:absolute;height:100%;top:0}
 @media(min-width:721px){
- .c[data-portrait] figure:has(img[src="images/hero.webp"]){left:42%}
- .c[data-portrait] figure:has(img[src="images/hero.webp"]):after{background:linear-gradient(90deg,#0e1616,transparent 36%)}
+ .c[data-duo] figure:has(img:is(.plovgen,.samira,.both)){left:45%}
+ .c[data-duo] figure:has(img:is(.plovgen,.samira,.both)):after{background:linear-gradient(90deg,#0e1616,transparent 30%)}
+ .c[data-duo].home figure:has(img.both){left:36%}
+ .c[data-duo].home article{width:45%;padding:clamp(24px,3vw,44px)}
+ .c[data-duo].home h1{font-size:clamp(44px,6.1vw,68px)}
+ .c[data-duo].home figure img.both{height:min(100%,65vw);top:50%;transform:translateY(-50%);mask-image:linear-gradient(transparent,#000 7%,#000 85%,transparent)}
 }
+@media(max-width:720px){
+ .c[data-duo].home figure{height:clamp(210px,78vw,420px)}
+ .c[data-duo] figure:has(img:is(.samira,.plovgen)){height:clamp(245px,82vw,475px)}
+ .c[data-duo] figure img.plovgen{width:195%;left:-20%;object-position:36% 0}
+ .c[data-duo] figure img.samira{width:195%;left:-81%;object-position:67% 20%}
+}
+.c article{container-type:inline-size;min-width:0}
+.c h1,.c h2,.c button,.c p{word-break:normal;overflow-wrap:normal;hyphens:none}
+.c.home #scene-title{white-space:nowrap;letter-spacing:.01em;font-size:min(68px,16cqi)}
+.c header strong,.c header small,.c #menu{white-space:nowrap}
+@media(max-width:440px){.c header small{display:none}}
+.c figure img[src^="images/e/"]{filter:none;object-position:50% 32%}
+@media(min-width:721px){
+ .c figure:has(img[src^="images/e/"]){left:44%;background:#0e1616}
+ .c figure:has(img[src^="images/e/"]):after{background:linear-gradient(90deg,#0e1616,transparent 29%),linear-gradient(0deg,#0e1616,transparent 22%)}
+ .c figure img[src^="images/e/"]{max-height:70vw;mask-image:linear-gradient(black 80%,transparent)}
+}
+@media(max-width:720px){
+ .c figure:has(img[src^="images/e/"]){height:min(78vw,44svh)}
+ .c figure img[src^="images/e/"]{object-position:center 21%}
+}
+.board.atlas{aspect-ratio:340/234;margin:16px 0;background:radial-gradient(ellipse at 12% 13%,#285656 0%,transparent 23%),linear-gradient(145deg,#293b36,#302e24)}
+.atlas svg{fill:none;stroke:#d9b677;stroke-width:1.6}
+.atlas button{white-space:nowrap;min-height:32px;font-size:clamp(12px,3.2vw,14px);padding:4px 6px}
+.atlas .available{border:1px solid var(--accent);box-shadow:0 0 12px #ecb45344}
+.atlas .now{color:#111;background:var(--accent)}
+@media(max-width:365px){.atlas button{font-size:11px;padding:2px;min-height:26px}}

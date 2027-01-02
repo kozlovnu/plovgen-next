@@ -13,6 +13,7 @@ function write(key,value){
  try{localStorage.setItem('plovgen14.'+key,JSON.stringify(value))}catch{offline=true}
 }
 function chapter(id){
+ if(id.startsWith('roam_'))return chapter(state.anchor||'scene_2_start');
  if(id.startsWith('tm_')||id==="scene_6_letter"||id==="scene_6_radio")return 7;
  if(/^scene_/.test(id))return [0,1,2,3,5,6,8,9][+id[6]];
  return id==='kabuli'?9:['termez','crossing','departure'].includes(id)?7:4
@@ -28,7 +29,7 @@ function openBox(title){
 }
 function line(label,detail='',img){
  const r=document.createElement('div');r.className='row';panel.append(r);
- if(img){const pic=new Image();pic.alt='';pic.src='images/'+img+'.webp';r.append(pic)}
+ if(img){const src='images/'+img+'.webp',role=roleFor(src);if(role){const frame=document.createElement('span');frame.className='avatar '+role;frame.innerHTML=scenePicture(src);r.append(frame)}else{const pic=new Image();pic.alt='';pic.src=src;r.append(pic)}}
  const s=document.createElement('span');s.textContent=label;r.append(s);
  if(detail){const d=document.createElement('small');d.textContent=detail;s.append(d)}
  return r
@@ -40,11 +41,12 @@ function restore(v){modal.close();state=JSON.parse(JSON.stringify(v.state));rend
 function save(k){write(k,{state,sceneId:current,time:Date.now()})}
 function home(){
  modal.close();current='';$('main').classList.add('home');$('#scene-image').className='dim';
- $('#scene-image').innerHTML='<img src="images/'+portrait+'.webp" alt="Пловген">';
- $('#location').textContent='Узбекистан · Версия 1.7';$('#scene-title').textContent='Пловген';
+ $('#scene-image').innerHTML=scenePicture('images/'+(duo||portrait)+'.webp');
+ $('#location').textContent='Узбекистан · Версия 2.0';$('#scene-title').textContent='Пловген';
+ fitHeading();
  $('#scene-text').textContent='Разыщи рецепт Плова Единства и собери враждующие кланы за одним столом.';
  choices.replaceChildren();const v=saved('auto');
- if(v)button(choices,'Продолжить · '+places[chapter(v.sceneId)],()=>restore(v));
+ if(v)button(choices,'Продолжить · '+(v.sceneId.startsWith('roam_')?towns[v.state.town].name:places[chapter(v.sceneId)]),()=>restore(v));
  const start=()=>{resetState();renderScene('scene_0_1')};
  button(choices,'Новая игра',()=>v?ask('Заменить автосохранение?',start):start());
  button(choices,'Загрузить игру',slots);button(choices,'Достижения',awards);button(choices,'Настройки',settings);window.scrollTo(0,0)
@@ -56,6 +58,7 @@ function enterScene(id){
  state.visits=[...new Set([...(state.visits||[]),ch])];
  if(endings.includes(id))write('ends',[...new Set([...(read('ends')||[]),id])]);
  save('auto');
+ if(id.startsWith('roam_')){$('#location').textContent=(towns[state.town]?.name||'Пустошь')+' · Свободный путь';return}
  $('#location').textContent=places[ch]+(ch===0?'':ch===9?' · Башня Казана':' · Путь к Хиве')+(offline?' · Только на время сеанса':'')
 }
 function slots(){
@@ -89,22 +92,22 @@ function inventory(){
  openBox('Рюкзак');
  const s=state;
  if(chapter(current)===0){line('Снаряжение выдадут в Убежище.');return}
- line('Армейский котелок','Выдержал войну. Выдержит и ужин.','scene_1_1');
- if(s.barberry)line('Барбарис × '+s.barberry,'Для обмена на Чорсу или дара Ордену.','scene_1_2');
- if(s.hasOnion)line('Луковица Памяти','Нагревается возле нужной специи.','scene_2_stall_give_barberry');
+ line('Армейский котелок','Выдержал войну. Выдержит и ужин.','e/vault');
+ if(s.barberry)line('Барбарис × '+s.barberry,'Для обмена на Чорсу или дара Ордену.','e/spice');
+ if(s.hasOnion)line('Луковица Памяти','Нагревается возле нужной специи.','e/spice');
  goods();
- if(s.caps)line('Крышки × '+s.caps,'Деньги Пустоши.','scene_2_bunker_roll');
- if(s.hasShield)line('Крышка-щит','Смягчает удар ковша.','scene_2_bunker_shield');
- if(s.hasCumin)line('Тмин','Подарок Зирыча для торговли в Ургуте.','scene_3_5');
+ if(s.caps)line('Крышки × '+s.caps,'Деньги Пустоши.','e/chorsu');
+ if(s.hasShield)line('Крышка-щит','Смягчает удар ковша.','e/trap');
+ if(s.hasCumin)line('Тмин','Подарок Зирыча для торговли в Ургуте.','e/zirych');
  if(s.samsa){
-  const r=line('Самса','Восстанавливает сытость. Можно оставить для каравана.','scene_3_1');
+  const r=line('Самса','Восстанавливает сытость. Можно оставить для каравана.','e/jizzakh');
   if(stats().food<5)button(r,'Съесть',()=>ask('Съесть самсу?',()=>{s.samsa=false;s.ate=true;renderScene(current);inventory()}))
  }
- if(s.hasZirvak!==undefined)line(s.hasZirvak?'Специя Зирвака':'Выдохшаяся специя',s.hasZirvak?'Для классического плова.':'Фарида может восстановить аромат.','scene_4_result');
- if(s.hasGarlic||s.hasFakeGarlic)line(s.hasGarlic?'Чеснок Забвения':'Поддельный чеснок','Можно преподнести Ордену.','scene_6_ingredient_garlic');
- if(s.hasMemoryGift)line('Дар Памяти','Объединяет вкусы кланов.','scene_5_mirror_result');
- if(s.kabuli)line('Рецепт кабули-палау','Фарида ждёт в Хиве.','scene_7_start');
- if(s.path6)line('Золотая Сковорода',({honest:'Возвращает забытый рецепт.',master:'Даёт второй шанс.',seeker:'Открывает особый финал.'})[s.path6],'scene_6_result')
+ if(s.hasZirvak!==undefined)line(s.hasZirvak?'Специя Зирвака':'Выдохшаяся специя',s.hasZirvak?'Для классического плова.':'Фарида может восстановить аромат.','e/spice');
+ if(s.hasGarlic||s.hasFakeGarlic)line(s.hasGarlic?'Чеснок Забвения':'Поддельный чеснок','Можно преподнести Ордену.','e/grandma');
+ if(s.hasMemoryGift)line('Дар Памяти','Объединяет вкусы кланов.','e/mirror');
+ if(s.kabuli)line('Рецепт кабули-палау','Фарида ждёт в Хиве.','e/dish');
+ if(s.path6)line('Золотая Сковорода',({honest:'Возвращает забытый рецепт.',master:'Даёт второй шанс.',seeker:'Открывает особый финал.'})[s.path6],'e/pan')
 }
 function stats(){
  const s=state;
@@ -124,6 +127,7 @@ function character(){
  line('Навыки растут в пути.','Обоняние помогает на испытании вкуса. Сытость и кулинария помогают выбрать топливо. В Ургуте при харизме от 3 и полном здоровье можно торговаться.')
 }
 function mapView(){
+ if(canRoam())return worldMap();
  openBox('Карта пути');
  const c=chapter(current);
  const routes={scene_3_exit:[4,5],scene_5_exit:[7,8]};
@@ -145,8 +149,10 @@ function mapView(){
  line('● Здесь  ·  ✓ Пройдено  ·  → Можно идти','Нажми на остановку, чтобы узнать цель. На развилке выбери направление.')
 }
 function journal(){
+
  openBox('Журнал');const s=state,c=chapter(current);
  line('Плов Единства',current==='scene_7_end'?'Путешествие завершено':goals[c]);
+ if(c>=2)worldJournal();
  button(panel,"Репутация у фракций",clanBook);
  samiraNotes();
  caravanNotes();
@@ -165,8 +171,10 @@ function boot(){
  if(Object.keys(scenes).length!==76)return loadError();
  installClans();
  installTermez();
+ installWorld();
  installSamira();
  installArena();
+ installArt();
  $('#menu').onclick=menu;$('#close').onclick=()=>modal.close();
  $('main').classList.toggle('large',!!read('big'));
  icons[3]='M12 3a4 4 0 1 1 0 8 4 4 0 1 1 0-8 M4 21v-2a8 6 0 0 1 16 0v2z';
@@ -190,4 +198,19 @@ function boot(){
   effect:()=>{state.hasCumin=false;state.hasFakeGarlic=true}
  });
  home()
+}
+
+// Один парный рендер, разные ракурсы в сценах и миниатюрах.
+const duo=$('main').dataset?.duo;
+function roleFor(src){
+ if(!duo)return '';
+ if(src==='images/'+portrait+'.webp')return 'plovgen';
+ if(src===samiraPortrait)return 'samira';
+ if(src==='images/'+duo+'.webp')return 'both';
+ return ''
+}
+function scenePicture(src){
+ const role=roleFor(src);
+ const alt={plovgen:'Пловген',samira:'Самсушка',both:'Пловген и Самсушка'};
+ return '<img class="'+role+'" src="'+(role?'images/'+duo+'.webp':src)+'" alt="'+(alt[role]||'')+'" onerror="this.parentNode.className=\'no-image\'">'
 }
