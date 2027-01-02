@@ -48,8 +48,9 @@ function worldMap(){
   const pin=button(board,k==='valley'?'Фергана':t.name,go);
   pin.style.left=t.point[0]/3.4+'%';pin.style.top=t.point[1]/2.34+'%';
   pin.className=here===k?'now':style;
-  button(list,(pendingRoads().some(p=>p.city===k)?'◆ ':'')+t.name,go).className=style
+  button(list,(secretReady(k)?'★ ':'')+(pendingRoads().some(p=>p.city===k)?'◆ ':'')+t.name,go).className=style
  }
+ if(Object.keys(townSecrets).some(secretReady))line('★ Секретное дело','Загляни в отмеченный город.');
  if(pendingRoads().length)line('◆ Дорожные поручения',pendingRoads().map(p=>towns[p.city].name+' · '+p.task).join(' / '));
  line('Открыты все 10 остановок','Поездки бесплатные. Городские задания не пропускают главы основной истории.')
 }

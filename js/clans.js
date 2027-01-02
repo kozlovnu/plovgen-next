@@ -52,7 +52,7 @@ function clanBook(){
  line('Союзники · '+friends().length+' из 6','Четыре голоса открывают ещё один рецепт в Хиве.');
  clans.forEach(([name],i)=>{
  const r=reputation(i);
- line(name,(r>0?'Союз · +'+r:r<0?'Вражда · −1':'Нейтралитет · 0')+(i<4?' · цена '+price(i)+' кр.':''))
+ line(name,(r>0?'Союз · +'+r:r<0?'Вражда · −1':'Нейтралитет · 0')+(i<4?' · базовая цена '+price(i)+' кр.':''))
  });
  disputes.forEach(({place,picks},i)=>line(place,picks[verdict(i)]?.split(' · ')[0]||'Спор не решён'))
 }
@@ -61,12 +61,13 @@ function shop(note=''){
  const from=current;
  const refresh=msg=>{renderScene(from);shop(msg)};
  line('Крышки · '+purse()+'   /   Барбарис · '+(state.barberry||0),note||'Цена у союзников 4, у нейтральных 6, у противников 8 крышек. После покупки обновится баланс.');
+ line(townStatus(worldHere()),'Местная поправка уже включена в цену.');
  if(state.barberry>0)button(panel,'Продать горсть барбариса · +4 кр.',()=>{
   spendBarberry();state.caps=purse()+4;refresh('Барбарис продан. Получено 4 крышки.')
  });
  stock.forEach(([key,name,vendor,desc],i)=>{
   if(state[key]||!needed(i))return;
-  const cost=price(vendor);
+  const cost=price(vendor)+localRate(worldHere());
   line(name+' · '+cost+' кр.',clans[vendor][0]+'. '+desc);
   const b=button(panel,cost>purse()?'Не хватает '+(cost-purse())+' кр.':i<2?'Купить':'Купить и применить',()=>{
    if(current!==from||state[key]||!needed(i)||purse()<cost)return;

@@ -30,6 +30,7 @@ const {atmosphere:a,atmosphereFor:profile}=vm.runInNewContext(fs.readFileSync('j
 const show=key=>a.show(host,key,key,key),tick=()=>new Promise(r=>setImmediate(r));
 (async()=>{
  const keys=fs.readdirSync('images/e/v23').map(f=>f.replace('.webp',''));
+ keys.push('tea','feast','book');
  show('1_start');assert.equal(canvases,0);assert.equal(requests.length,0);
  a.options();await controls[0].onclick();assert.equal(canvases,1);
  for(const key of keys){

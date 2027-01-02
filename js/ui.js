@@ -42,7 +42,7 @@ function save(k){write(k,{state,sceneId:current,time:Date.now()})}
 function home(){
  modal.close();current='';$('main').classList.add('home');$('#scene-image').className='dim';
  atmosphere.show($('#scene-image'),'images/'+(duo||portrait)+'.webp','Пловген и Самсушка','');
- $('#location').textContent='Узбекистан · Версия 2.4';$('#scene-title').textContent='Пловген';
+ $('#location').textContent='Узбекистан · Версия 2.5';$('#scene-title').textContent='Пловген';
  fitHeading();
  $('#scene-text').textContent='Разыщи рецепт Плова Единства и собери враждующие кланы за одним столом.';
  choices.replaceChildren();const v=saved('auto');
@@ -121,6 +121,7 @@ function character(){
  openBox('Пловген');const v=stats();
  line('Чемпионские пояса · '+belts()+' / 3',bosses.filter(b=>state.wins?.[b.id]).map(b=>b.name).join(' · ')||'Первый поединок на Чорсу',portrait);
  button(panel,"Фракции · союзников "+friends().length+" из 6",clanBook);
+ button(panel,"Репутация в городах",townBook);
  for(const [k,t] of Object.entries({health:'Здоровье',food:'Сытость',charm:'Харизма',cook:'Кулинария',nose:'Обоняние'})){
  line(t+' · '+v[k]+' / 5');let bar=document.createElement('div');bar.className='track';
  for(let i=0;i<5;i++){const m=document.createElement('i');if(i<v[k])m.className='on';bar.append(m)}panel.append(bar)
@@ -155,6 +156,7 @@ function journal(){
  line('Плов Единства',current==='scene_7_end'?'Путешествие завершено':goals[c]);
  if(c>=2)worldJournal();
  button(panel,"Репутация у фракций",clanBook);
+ button(panel,"Репутация в городах",townBook);
  samiraNotes();
  caravanNotes();
  line('Арена · '+belts()+' / 3',bosses.map(b=>(state.wins?.[b.id]?'✓ ':'○ ')+b.city).join(' · '));
@@ -198,6 +200,7 @@ function boot(){
   effect:()=>{state.hasCumin=false;state.hasFakeGarlic=true}
  });
  installFrames();
+ installReputation();
  home()
 }
 

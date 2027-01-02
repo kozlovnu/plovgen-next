@@ -5,7 +5,7 @@ function el(){return {classList:{add(){},remove(){},toggle(){}},children:[],get 
 const document={querySelector:q=>elements[q]??=el(),getElementById:id=>document.querySelector('#'+id),createElement:el};
 document.querySelector('main').dataset={portrait:'plovgen-e',duo:'duo-e'};
 const context=vm.createContext({document,fs,window:{scrollTo(){}},localStorage:{getItem(){},setItem(){}},assert,console});
-const src=['js/script.js','js/samira.js','js/clans.js','js/termez.js','js/arena.js','js/art.js','js/world.js','js/atmosphere.js','js/ui.js',...fs.readdirSync('scenes').filter(f=>f.endsWith('.js')).map(f=>'scenes/'+f)].map(f=>fs.readFileSync(f,'utf8')).join('\n');
+const src=['js/script.js','js/samira.js','js/clans.js','js/termez.js','js/arena.js','js/art.js','js/world.js','js/atmosphere.js','js/reputation.js','js/ui.js',...fs.readdirSync('scenes').filter(f=>f.endsWith('.js')).map(f=>'scenes/'+f)].map(f=>fs.readFileSync(f,'utf8')).join('\n');
 vm.runInContext(src+'\n('+test.toString()+')()',context);
 function test(){
  boot();
@@ -171,6 +171,7 @@ function test(){
   assert.equal(pendingRoads()[0],p);assert.equal(current,'roam_valley');
   save(2);resetState();restore(saved(2));Math.random=()=>.99;
   ride(p.city);click('Поручение');assert.equal(current,'roam_finish'+i+'_'+path);
+  assert.equal(standing(p.city),1);
   assert.equal(purse(),p.pay||0);assert.equal(state.barberry||0,p.berry||0);
   assert.equal(!!state.lagman,!!p.noodles);assert(!pendingRoads().length);
   save(1);resetState();restore(saved(1));click('Вернуться');ride(p.city);
@@ -188,6 +189,31 @@ function test(){
  Math.random=originalRandom;
  console.log('OK: 6 errand routes, legacy saves, duplicate recipe, no repeated rewards');
  const has=key=>choices.children.some(x=>x.children.at(-1).includes(key));
+ for(const [k,q] of Object.entries(townSecrets)){
+  const hub='scene_'+disputes[q.index].id+'_start';
+  for(const roam of [false,true])for(const answer of [0,1]){
+   state={verdicts:{[q.index]:2}};
+   renderScene(hub);assert(!has('★'));ride(k);click(towns[k].job[0]);
+   assert.equal(standing(k),2);assert.equal(localRate(k),-1);
+   if(!roam)resumeStory();
+   const origin=current;
+   click('★');click('Вернуться');assert.equal(current,origin);
+   click('★');save(1);resetState();restore(saved(1));
+   const repeat=choices.children[answer].onclick;
+   repeat();repeat();assert.equal(current,origin);
+   assert.equal(state.secrets[k],answer);
+   save(2);resetState();restore(saved(2));assert(!has('★'));
+   assert(resolve(scenes[current].text).includes(q.result[answer]));
+   assert.equal(purse(),answer?3:8);assert.equal(localRate(k),answer?-2:-1);
+   if(roam)resumeStory();assert.equal(current,hub);assert(!has('★'));townBook()
+  }
+ }
+ for(const [v,work,win,cost] of [[0,false,false,5],[2,true,false,3],[2,true,true,2]]){
+  state={caps:10,verdicts:{0:v},stops:work?{tash:'work'}:{},wins:{2:win}};
+  renderScene('scene_2_start');click('лавка');buy();assert.equal(purse(),10-cost);
+  assert.equal(standing('sam'),0)
+ }
+ console.log('OK: 12 secret routes, local prices, one-time rewards and city history');
  for(const [i,signal] of ['tap','truth','joke'].entries()){
   for(const [j,outcome] of ['date',i===2?'sorry':'friends','silent'].entries()){
    state={samira:true,trust:2};renderScene('scene_3_start');

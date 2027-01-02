@@ -1,12 +1,12 @@
 // Эффекты живут отдельно от сохранений и не влияют на выборы.
 function atmosphereFor(key){
  if(/^(1_start|1_exit_ready|0_map|2_exit|3_exit|7_result_legend|pair_(loss|theft|road)|roam_(event[012]|khi|muynak|sam))$/.test(key))return ['sand','wind'];
- if(/^(1_|2_bunker|2_broadcast|3_signal|3_wait|5_(airtime|reply)|6_(radio|letter)|7_(director|origin|photo|tape|key|air)|ship_radio|pair_airtime)/.test(key))return ['motes','vault'];
+ if(/^(book|1_|2_bunker|2_broadcast|3_signal|3_wait|5_(airtime|reply)|6_(radio|letter)|7_(director|origin|photo|tape|key|air)|ship_radio|pair_airtime)/.test(key))return ['motes','vault'];
  if(/^(termez|tm_|departure|roam_(ter|event4|event5|finish1_0))/.test(key))return ['haze','river'];
  if(/^(0_mayo|0_4|4_test_2|6_arena|7_(choice_recipe|final|intervention|result_fusion|saffron)|samsa|crossing|jizzakh|.*_arena)/.test(key))return ['fire','fire'];
- if(/^(3_|7_clock|pair_tea|lagman|kabuli|7_result_classic)/.test(key))return ['steam','fire'];
+ if(/^(tea|3_|7_clock|pair_tea|lagman|kabuli|7_result_classic)/.test(key))return ['steam','fire'];
  if(/^(5_|roam_urg)/.test(key))return ['mist','wind'];
- if(/^(0_(rice|potato|sauce)|2_(start|dome|samira|stall|dispute)|7_(hall|result_unity|result_tension|council)|pair_(plovsa|rule)|roam_(tash|jiz|finish|event3))/.test(key))return ['haze','market'];
+ if(/^(feast|0_(rice|potato|sauce)|2_(start|dome|samira|stall|dispute)|7_(hall|result_unity|result_tension|council)|pair_(plovsa|rule)|roam_(tash|jiz|finish|event3))/.test(key))return ['haze','market'];
  if(/^(0_1|0_war|7_start|2_exit_locked|4_start)/.test(key))return ['smoke','wind'];
  return ['motes','wind']
 }
