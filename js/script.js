@@ -39,11 +39,7 @@ function renderScene(sceneId) {
   document.getElementById("scene-text").innerHTML = resolve(scene.text);
   const imageDiv = document.getElementById("scene-image");
   imageDiv.className = sceneId === "scene_2_start" ? "dim" : "";
-  imageDiv.innerHTML = scenePicture(scene.img);
-  const frame = imageDiv.querySelector?.('img');
-  if (frame) frame.alt = titleOf(sceneId);
-
-
+  atmosphere.show(imageDiv,scene.img,titleOf(sceneId),scene.img.split('/').pop().split('.')[0]);
   const choicesDiv = document.getElementById("scene-choices");
   choicesDiv.innerHTML = "";
 

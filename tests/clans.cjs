@@ -5,7 +5,7 @@ function el(){return {classList:{add(){},remove(){},toggle(){}},children:[],get 
 const document={querySelector:q=>elements[q]??=el(),getElementById:id=>document.querySelector('#'+id),createElement:el};
 document.querySelector('main').dataset={portrait:'plovgen-e',duo:'duo-e'};
 const context=vm.createContext({document,fs,window:{scrollTo(){}},localStorage:{getItem(){},setItem(){}},assert,console});
-const src=['js/script.js','js/samira.js','js/clans.js','js/termez.js','js/arena.js','js/art.js','js/world.js','js/ui.js',...fs.readdirSync('scenes').filter(f=>f.endsWith('.js')).map(f=>'scenes/'+f)].map(f=>fs.readFileSync(f,'utf8')).join('\n');
+const src=['js/script.js','js/samira.js','js/clans.js','js/termez.js','js/arena.js','js/art.js','js/world.js','js/atmosphere.js','js/ui.js',...fs.readdirSync('scenes').filter(f=>f.endsWith('.js')).map(f=>'scenes/'+f)].map(f=>fs.readFileSync(f,'utf8')).join('\n');
 vm.runInContext(src+'\n('+test.toString()+')()',context);
 function test(){
  boot();

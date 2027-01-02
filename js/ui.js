@@ -41,8 +41,8 @@ function restore(v){modal.close();state=JSON.parse(JSON.stringify(v.state));rend
 function save(k){write(k,{state,sceneId:current,time:Date.now()})}
 function home(){
  modal.close();current='';$('main').classList.add('home');$('#scene-image').className='dim';
- $('#scene-image').innerHTML=scenePicture('images/'+(duo||portrait)+'.webp');
- $('#location').textContent='Узбекистан · Версия 2.3';$('#scene-title').textContent='Пловген';
+ atmosphere.show($('#scene-image'),'images/'+(duo||portrait)+'.webp','Пловген и Самсушка','');
+ $('#location').textContent='Узбекистан · Версия 2.4';$('#scene-title').textContent='Пловген';
  fitHeading();
  $('#scene-text').textContent='Разыщи рецепт Плова Единства и собери враждующие кланы за одним столом.';
  choices.replaceChildren();const v=saved('auto');
@@ -80,6 +80,7 @@ function awards(){
 }
 function settings(){
  openBox('Настройки');
+ atmosphere.options();
  const big=$('main').classList.contains('large');
  button(panel,big?'Вернуть обычный текст':'Увеличить текст',()=>{$('main').classList.toggle('large');write('big',!big);settings()});
  line('Размер текста применяется к истории и вариантам выбора.')
