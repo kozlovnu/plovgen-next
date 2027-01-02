@@ -124,9 +124,38 @@ function test(){
   }
  }
  state={};renderScene('scene_5_exit');Math.random=()=>.99;
- for(const k of Object.keys(towns).slice(3)){ride(k);choices.children[0].onclick();ride(k)}
+ for(const k of Object.keys(towns).slice(3)){ride(k);
+  if(current.startsWith('roam_event'))choices.children.at(-1).onclick();
+  assert.equal(current,'roam_'+k);choices.children[0].onclick();ride(k)}
  assert.equal(purse(),21);click('Продолжить сюжет');assert.equal(current,'scene_5_exit');
  Math.random=originalRandom;
+ // Start with a 2.1 save which already contains the original road events.
+ for(const [i,e] of errands.entries())for(const [path,p] of e.paths.entries()){
+  restore({sceneId:'scene_2_start',state:{roadLog:[0,1,2],samira:!!path,trust:2,visits:[2]}});
+  Math.random=()=>(i+.5)/errands.length;
+  ride('tash');assert.equal(current,'roam_tash');
+  ride('valley');assert.equal(current,'roam_event'+(i+3));
+  assert.equal(resolve(scenes[current].text).includes(e.aside),!!path);
+  save(1);resetState();restore(saved(1));choices.children[path].onclick();
+  assert.equal(pendingRoads()[0],p);assert.equal(current,'roam_valley');
+  save(2);resetState();restore(saved(2));Math.random=()=>.99;
+  ride(p.city);click('Поручение');assert.equal(current,'roam_finish'+i+'_'+path);
+  assert.equal(purse(),p.pay||0);assert.equal(state.barberry||0,p.berry||0);
+  assert.equal(!!state.lagman,!!p.noodles);assert(!pendingRoads().length);
+  save(1);resetState();restore(saved(1));click('Вернуться');ride(p.city);
+  assert(!choices.children.some(b=>b.children.at(-1).includes('Поручение')));
+  assert.equal(purse(),p.pay||0);click('Продолжить сюжет');assert.equal(current,'scene_2_start')
+ }
+ state={lagman:true};renderScene('scene_2_start');Math.random=()=>.99;
+ ride('urg');click('рулетку');click('Поручение');assert.equal(purse(),4);
+ click('Вернуться');ride('buh');ride('sam');ride('ter');assert(current.startsWith('roam_event'));
+ for(let i=0;i<20;i++){
+  if(current.startsWith('roam_event'))choices.children.at(-1).onclick();
+  ride(i%2?'jiz':'sam')
+ }
+ assert.equal(state.roadLog.length,6);assert.equal(new Set(state.roadLog).size,6);
+ Math.random=originalRandom;
+ console.log('OK: 6 errand routes, legacy saves, duplicate recipe, no repeated rewards');
  const has=key=>choices.children.some(x=>x.children.at(-1).includes(key));
  for(const [i,signal] of ['tap','truth','joke'].entries()){
   for(const [j,outcome] of ['date',i===2?'sorry':'friends','silent'].entries()){

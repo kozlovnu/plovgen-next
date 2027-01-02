@@ -28,6 +28,7 @@ function resumeStory(){
 }
 const backStory={text:()=> 'Продолжить сюжет · '+places[chapter(state.anchor)],effect:resumeStory};
 function worldJournal(){
+ roadNotes();
  line('Дело MAYO · '+evidence()+' / 3',state.mayo?'Приказ Венчика разоблачён.':evidence()===3?'В Хиве открой пульт Башни перед выбором рецепта.':'Открой карту после встречи на Чорсу. Порядок поездок свободный.');
  leads.forEach((k,i)=>line((state.stops?.[k]?'✓ ':'○ ')+towns[k].name,['Журнал смены','Запись агента','Частота директора'][i]));
  if(state.anchor)button(panel,'Вернуться к сюжету · '+places[chapter(state.anchor)],resumeStory)
@@ -47,25 +48,113 @@ function worldMap(){
   const pin=button(board,k==='valley'?'Фергана':t.name,go);
   pin.style.left=t.point[0]/3.4+'%';pin.style.top=t.point[1]/2.34+'%';
   pin.className=here===k?'now':style;
-  button(list,t.name,go).className=style
+  button(list,(pendingRoads().some(p=>p.city===k)?'◆ ':'')+t.name,go).className=style
  }
+ if(pendingRoads().length)line('◆ Дорожные поручения',pendingRoads().map(p=>towns[p.city].name+' · '+p.task).join(' / '));
  line('Открыты все 10 остановок','Поездки бесплатные. Городские задания не пропускают главы основной истории.')
 }
 function ride(k){
  if(!canRoam()||!Object.hasOwn(towns,k))return;
  const prev=worldHere();
  state.anchor??=current;state.town=k;
- const pool=events20.map((_,i)=>i).filter(i=>!state.roadLog?.includes(i));
- if(prev!==k&&pool.length&&Math.random()<.35){
+ const log=state.roadLog||[];
+ const fresh=errands.map((_,i)=>events20.length+i).filter(i=>!log.includes(i));
+ const first=fresh.length===errands.length;
+ const pool=first?fresh:[...fresh,...events20.map((_,i)=>i).filter(i=>!log.includes(i))];
+ if(prev!==k&&pool.length&&(first||(state.quietMiles||0)>=2||Math.random()<.35)){
   const n=pool[Math.floor(Math.random()*pool.length)];
-  state.roadLog=[...(state.roadLog||[]),n];renderScene('roam_event'+n)
- }else renderScene('roam_'+k)
+  state.quietMiles=0;
+  if(n<events20.length)state.roadLog=[...log,n];
+  renderScene('roam_event'+n)
+ }else{
+  if(prev!==k&&pool.length)state.quietMiles=(state.quietMiles||0)+1;
+  renderScene('roam_'+k)
+ }
 }
 const events20=[
  ['Автостоп','На обочине повар с табличкой «Куда угодно, лишь бы не на смену».','Подвезти повара · 2 крышки',()=>state.caps=purse()+2],
  ['Колючий груз','Из кузова фургона сыплется барбарис. Водитель кричит, что всё, что упало, уже твоё.','Собрать горсть барбариса',()=>state.barberry=(state.barberry||0)+1],
  ['Дорожный медик','Доктор на мопеде предлагает компресс из холодной лепёшки. «Лечит ушибы и лёгкий голод».','Остановиться на перевязку',()=>state.hurt=false]
 ];
+// Первые три номера в roadLog принадлежат встречам версии 2.0.
+const errands=[
+ {name:'Свидетель со стороны жениха',art:'feast',
+ story:'На обочине дядя Рустам в костюме держит казан за обе ручки.<br><br>— Свадьба в шесть. Сват прислал фотографию своего плова. Нужен независимый человек, который подтвердит, что у меня лучше.<br>— А попробовать?<br>— Тогда какой же ты независимый?',
+ aside:'Смотри, у него уже и твоя речь написана. Ты там плачешь.',
+ paths:[
+  {city:'sam',task:'Свести сватов за одним столом',pay:5,
+   end:'Ты меняешь местами крышки. Через час оба свата отстаивают чужой плов с такой нежностью, что невеста просит их выступить и на годовщине. Из свадебного конверта тебе отсчитывают пять крышек.'},
+  {city:'jiz',task:'Отвезти образцы строгой тёте Зебо',berry:2,
+   end:'Зебо ставит обе тарелки перед внуком. Мальчик съедает всё и просит самсу.<br><br>— Вот и весь протокол, — говорит она и насыпает тебе в карман барбарис. — А взрослым я сама позвоню.'}
+ ]},
+ {name:'Почта Хайратона',art:'truck',
+ story:'Бывший почтальон Азиз догоняет тебя на велосипеде. На багажнике чайник в вязаной шапке.<br><br>— Из Афганистана письмо пришло. На конверте «Повару, который кормил меня в долг». И всё. Я по описанию нашёл сорок два человека. Вчера поужинал у сорок третьего.',
+ aside:'Судя по тому, как он крутит педали, поиск идёт успешно.',
+ paths:[
+  {city:'ter',task:'Спросить у смены на мосту',pay:4,
+   end:'В Термезе один за другим встают все повара смены. Когда у парнишки из Хайратона не было денег, его каждый день кормил новый дежурный. Сегодня он сам прислал обед на всю смену. Под твоей пиалой четыре крышки за доставку.'},
+  {city:'tash',task:'Дать объявление на Чорсу',berry:1,pay:2,
+   end:'Диктор успевает сказать «Кто кормил в долг», и рынок пустеет. Остаётся один ошпаз.<br><br>— Письмо от Юсуфа? Он теперь сам повар. А мы боялись, в бухгалтеры пойдёт.<br><br>Он отдаёт тебе две крышки и горсть барбариса.'}
+ ]},
+ {name:'Лагман особой длины',art:'jizzakh',
+ story:'Инженер Диля натянула через дорогу одну лапшину и смотрит в нивелир.<br><br>— Рулетку украли. Мост надо сдать сегодня. Вы мне только скажите, сколько в метре лагмана после варки?<br><br>С другого конца моста кричат, что геодезиста пора снимать с огня.',
+ aside:'Впервые вижу, чтобы обед остывал с двух берегов сразу.',
+ paths:[
+  {city:'buh',task:'Сверить длину у медников',pay:6,
+   end:'Медник выдаёт Диле метр проволоки. Остывшая лапша оказывается короче на три пальца. Мост удлиняют. Впервые за сезон автобус доезжает до берега всеми четырьмя колёсами. Тебе положена премия.'},
+  {city:'urg',task:'Разыскать рулетку на ярмарке',noodles:true,
+   end:'Рулетка лежит в отделе потерянных вещей. На обороте Диля сама нацарапала «Вернуть после обеда». От смущения она учит тебя тянуть лагман на ширину реки. Для тренировки вы трижды соединяете берега.'}
+ ]}
+];
+function pendingRoads(){
+ return errands.flatMap((e,i)=>{
+  const q=state.errands?.[i];
+  return q&&!q.done?[e.paths[q.path]]:[]
+ })
+}
+function roadNotes(){
+ errands.forEach((e,i)=>{
+  const q=state.errands?.[i];if(!q)return;
+  const p=e.paths[q.path];
+  line((q.done?'✓ ':'○ ')+e.name,towns[p.city].name+' · '+(q.done?roadPrize(p,q):p.task))
+ })
+}
+function roadPrize(p,q){
+ if(q?.repeat)return 'Крышки +4 · рецепт уже знаком';
+ return [p.pay&&('Крышки +'+p.pay),p.berry&&('Барбарис +'+p.berry),p.noodles&&'Рецепт лагмана'].filter(Boolean).join(' · ')
+}
+function installRoads(add){
+ errands.forEach((e,i)=>{
+  const id='roam_event'+(events20.length+i);
+  const arrive=()=>{
+   state.roadLog=[...new Set([...(state.roadLog||[]),events20.length+i])];
+   renderScene('roam_'+state.town)
+  };
+  add(id,e.name,e.art,()=>e.story+(partner()?'<br><br><i>Самсушка: «'+e.aside+'»</i>':''),
+   [...e.paths.map((p,path)=>({text:towns[p.city].name+' · '+p.task,effect:()=>{
+    state.errands??={};
+    state.errands[i]??={path};
+    arrive()
+   }})),{text:'Ехать дальше без поручения',effect:arrive}]);
+  e.paths.forEach((p,path)=>{
+   const town='roam_'+p.city,finish='roam_finish'+i+'_'+path;
+   scenes[town].choices.splice(-2,0,{text:'Поручение · '+p.task,condition:()=>{
+    const q=state.errands?.[i];return q?.path===path&&!q.done
+   },effect:()=>{
+    const q=state.errands[i];if(q.done||q.path!==path)return;
+    q.done=true;
+    if(p.pay)state.caps=purse()+p.pay;
+    if(p.berry)state.barberry=(state.barberry||0)+p.berry;
+    if(p.noodles){
+     if(state.lagman){q.repeat=true;state.caps=purse()+4}
+     state.lagman=true
+    }
+    renderScene(finish)
+   }});
+   add(finish,e.name,towns[p.city].art,()=>p.end+'<br><br><b>'+roadPrize(p,state.errands[i])+'</b>',[{text:'Вернуться · '+towns[p.city].name,nextScene:town},freeMap,backStory])
+  })
+ })
+}
 function installWorld(){
  const add=(id,name,img,text,choices)=>scenes[id]={name,img:'images/e/'+img+'.webp',text,choices};
  const append=(id,fn)=>{const original=scenes[id].text;scenes[id].text=()=>resolve(original)+fn()};
@@ -83,6 +172,11 @@ function installWorld(){
    if(key==='nukus'&&partner())state.trust=(state.trust||0)+(choice==='protect'?1:-1)
   }})),...(['tash','sam','buh'].includes(key)?[{text:()=> 'Лавка · '+purse()+' кр.',effect:()=>shop()}]:[]),freeMap,backStory])
  }
+ for(const key of Object.keys(towns))append('roam_'+key,()=>{
+  const active=pendingRoads();
+  return active.length?'<br><br><b>Дорожные поручения</b><br>'+active.map(p=>(p.city===key?'Здесь':towns[p.city].name)+' · '+p.task).join('<br>'):''
+ });
+ installRoads(add);
  events20.forEach(([name,story,text,effect],i)=>{
   const arrive=()=>renderScene('roam_'+state.town);
   add('roam_event'+i,name,'bike',()=>story+'<br><br>Впереди — '+towns[state.town].name+'.',[
