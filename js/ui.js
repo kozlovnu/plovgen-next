@@ -4,6 +4,7 @@ const places=['Пролог','Убежище №88','Чорсу','Чайхана
 const goals=['Узнать историю Вкусовой войны','Подготовиться к выходу','Найти путь через базар','Получить помощь Зирыча','Выбрать блюдо в дорогу','Пройти испытания Зирвакуса','Решить, чем готов пожертвовать','Помочь каравану Фариды','Получить Золотую Сковороду','Решить судьбу Плова Единства'];
 const endings=['classic','tension','fusion','legend','unity'].map(s=>'scene_7_result_'+s).concat('scene_7_final','kabuli');
 let current='',offline=false;
+const preview=window.location?.hash==="#chorsu";
 const memory={};
 function read(key){
  try{return JSON.parse(localStorage.getItem('plovgen14.'+key))??memory[key]}catch{return memory[key]}
@@ -42,7 +43,7 @@ function save(k){write(k,{state,sceneId:current,time:Date.now()})}
 function home(){
  modal.close();current='';$('main').classList.add('home');$('#scene-image').className='dim';
  atmosphere.show($('#scene-image'),'images/'+(duo||portrait)+'.webp','Пловген и Самсушка','');
- $('#location').textContent='Узбекистан · Версия 2.6.1';$('#scene-title').textContent='Пловген';
+ $('#location').textContent='Узбекистан · Версия 2.7';$('#scene-title').textContent='Пловген';
  fitHeading();
  $('#scene-text').textContent='Разыщи рецепт Плова Единства и собери враждующие кланы за одним столом.';
  choices.replaceChildren();const v=saved('auto');
@@ -54,10 +55,12 @@ function home(){
 function enterScene(id){
  if(id==="scene_7_pair")write("samiraEnds",[...new Set([...(read("samiraEnds")||[]),state.pair])]);
  current=id;modal.close();$('main').classList.remove('home');
+ $('main').classList.toggle('meeting',id==='scene_2_knock');
  const ch=chapter(id);
  state.visits=[...new Set([...(state.visits||[]),ch])];
  if(endings.includes(id))write('ends',[...new Set([...(read('ends')||[]),id])]);
- save('auto');
+ if(!preview)save('auto');
+ if(id==="scene_2_knock"){$("#location").textContent="Ташкент · Чорсу";return}
  if(id.startsWith('roam_')){$('#location').textContent=(towns[state.town]?.name||'Пустошь')+' · Свободный путь';return}
  $('#location').textContent=places[ch]+(ch===0?'':ch===9?' · Башня Казана':' · Путь к Хиве')+(offline?' · Только на время сеанса':'')
 }
@@ -201,11 +204,28 @@ function boot(){
  });
  installFrames();
  installReputation();
+ if(preview)return previewChorsu();
  home()
 }
 
 // Один парный рендер, разные ракурсы в сценах и миниатюрах.
 const duo=$('main').dataset?.duo;
+// Отдельный вход в две сцены без записи в слоты пользователя.
+function previewChorsu(){
+ const exit=()=>window.location.replace('?v=2.7');
+ $('#menu').onclick=()=>{
+  openBox('Встреча на Чорсу');
+  button(panel,'Продолжить',()=>modal.close());
+  button(panel,'Настройки',settings);
+  button(panel,'Перейти к игре',exit)
+ };
+ scenes.scene_2_sidecar.choices=[
+  {text:'Повторить встречу',nextScene:'scene_2_knock'},
+  {text:'Перейти к игре',effect:exit}
+ ];
+ scenes.scene_2_knock.text=resolve(scenes.scene_2_knock.text).split('<br><br>').at(-1);
+ renderScene('scene_2_knock')
+}
 function roleFor(src){
  if(!duo)return '';
  if(src==='images/'+portrait+'.webp')return 'plovgen';

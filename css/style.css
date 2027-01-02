@@ -145,3 +145,83 @@ dialog h2{color:var(--accent);font-size:26px}dialog .line{position:sticky;top:-1
  .c figure:has(img.shot:not(.previous)):after{background:linear-gradient(0deg,#0e1616,transparent 16%)}
  .c figure:has(img.shot:not(.previous))+article{margin-top:-14px}
 }
+
+/* Сцена занимает весь экран. Фон под стеклом продолжается за краями иллюстрации. */
+body:has(main.c:not(.home)){padding:0;background:#130f0a}
+main.c:not(.home){
+ width:100%;margin:0;min-height:100svh;border:0;border-radius:0;overflow:clip;
+ display:flex;flex-direction:column;isolation:isolate;background:#18150f;
+}
+.c:not(.home)::before{
+ content:"";position:fixed;inset:-10px;z-index:-1;
+ background:linear-gradient(#120e0855,#130e0870),var(--backdrop) center/cover no-repeat;
+ filter:blur(6px) saturate(.9)
+}
+.c:not(.home) header{
+ border:0;background:linear-gradient(#100d09dc,transparent);padding:10px 3%;
+ text-shadow:0 2px 6px #000;position:relative
+}
+.c:not(.home) header strong{font-size:clamp(23px,3vw,34px);color:#f4ae45}
+.c:not(.home) header small{display:none}
+.c:not(.home) #menu{color:#fff0d4;font-size:18px;text-shadow:0 1px 5px #000}
+.c:not(.home) section{display:flex;flex:1;align-items:center;position:static;padding:24px 4vw}
+main.c:not(.home) #scene-image{
+ position:fixed;inset:0 0 auto auto;width:min(61vw,110svh);height:min(100svh,64vw);
+ max-height:none;background:none;pointer-events:none;
+ mask-image:linear-gradient(90deg,transparent,#000 29%);
+}
+.c:not(.home) #scene-image:after{
+ background:linear-gradient(0deg,#140e09cd,transparent 17%);pointer-events:none
+}
+main.c:not(.home) #scene-image img{inset:0;max-height:none;mask-image:none}
+.c:not(.home) article{
+ width:min(41vw,595px);padding:clamp(18px,2.1vw,36px);
+ margin:0;border-radius:18px;border:1px solid #efa947b0;
+ background:linear-gradient(120deg,#17130eda,#100e0cb8);
+ box-shadow:0 12px 40px #10080042,inset 0 1px 0 #fff1;
+ backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+ text-shadow:0 2px 4px #0008
+}
+.c:not(.home) .tag{font-size:clamp(12px,1vw,16px);color:#ffbd61}
+.c:not(.home) h1{font-size:clamp(26px,9cqi,50px);margin:10px 0;color:#ffedcd}
+.c:not(.home) p{max-width:none;line-height:1.35;margin:12px 0 18px}
+.c:not(.home) #scene-choices b{display:none}
+.c:not(.home) #scene-choices button{
+ background:#140f0b78;border:1px solid #fabb61c4;color:#fff4db;
+ min-height:46px;padding:11px 14px;gap:6px;border-radius:9px
+}
+.c:not(.home) #scene-choices button:first-child,.c:not(.home) #scene-choices button:hover{
+ background:linear-gradient(110deg,#f09e32,#ffc361);color:#211306
+}
+.c:not(.home) footer{
+ position:sticky;bottom:0;background:linear-gradient(#160f098c,#100c08f5);
+ backdrop-filter:blur(8px);border:0;padding:6px 0 max(6px,env(safe-area-inset-bottom));z-index:2
+}
+.c:not(.home) footer svg{color:#ffcf80;width:24px;height:24px}
+.c:not(.home) footer button{font-weight:600;color:#ffedcd;text-shadow:0 2px 3px #000}
+@media(max-width:720px),(max-aspect-ratio:4/5){
+ main.c:not(.home){--frame:min(100vw,87svh);--head:60px}
+ .c:not(.home) header{height:var(--head);padding:6px 4%}
+ main.c:not(.home) #scene-image{
+  position:absolute;top:0;width:100%;height:var(--frame);
+  mask-image:linear-gradient(#000 84%,transparent 100%)
+ }
+ .c:not(.home) #scene-image:after{background:none}
+ .c:not(.home) section{
+  flex-direction:column;justify-content:center;
+  padding:max(0px,calc(var(--frame)*.85 - var(--head))) 2.6vw 10px
+ }
+ .c:not(.home) article{width:min(100%,620px);border-radius:14px;padding:clamp(12px,3.8vw,22px)}
+ .c:not(.home) h1{font-size:9.1cqi;margin:8px 0}
+ .c:not(.home) p{font-size:clamp(17px,4.7vw,21px);margin:10px 0 14px;line-height:1.28}
+ .c.large:not(.home) p{font-size:1.23em}
+ .c:not(.home) #scene-choices button{padding:10px;line-height:1.18}
+ .c:not(.home) footer button{flex-direction:column;font-size:14px;gap:3px}
+}
+@media(min-width:721px) and (min-aspect-ratio: 801/1000){
+ main.c:not(.home) #scene-image{top:50%;transform:translateY(-50%)}
+}
+@media(min-aspect-ratio:2/1){
+ main.c:not(.home) #scene-image{right:4vw;mask-image:linear-gradient(90deg,transparent,#000 22%,#000 89%,transparent)}
+}
+.c.meeting:not(.home) h1{white-space:nowrap;font-size:min(7.5cqi,45px)}

@@ -241,3 +241,14 @@ function test(){
  console.log('OK: 48 investigation paths, old saves, 7 jobs, 10 stops');
  console.log('OK: 64 routes, trade, saves, 10 endings with and without Samira,',Object.keys(scenes).length,'scenes')
 }
+const demo=vm.createContext({...context,window:{location:{hash:'#chorsu'},scrollTo(){}},
+ localStorage:{getItem(){},setItem(){throw Error('preview wrote a save')}}});
+vm.runInContext(src+`
+ boot();assert.equal(current,'scene_2_knock');assert(!saved('auto'));
+ for(const i of [0,1]){
+  choices.children[i].onclick();assert.equal(current,'scene_2_sidecar');
+  assert.equal(state.welcome,1-i);assert(!saved('auto'));
+  choices.children[0].onclick();assert.equal(current,'scene_2_knock')
+ }
+ console.log('OK: both preview choices, replay and save isolation')
+`,demo);

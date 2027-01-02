@@ -1,4 +1,26 @@
 // Точка интереса в квадратном исходнике, ход камеры и источник света/дыма.
+// Покадровый жест. Сначала Самира, после паузы отвечает Пловген.
+function knockPose(seconds){
+ const t=seconds%7.2;
+ if(t<2.8)return {
+  hand:(t>=.66&&t<.87)||t>=1.15?1:0,
+  face:t<1.26?0:1
+ };
+ return {
+  hand:(t>=3.51&&t<3.72)||(t>=3.98&&t<4.19)||t>=4.45?3:2,
+  face:t<4.36?2:3
+ }
+}
+function drawKnock(ctx,sheet,seconds){
+ const {hand,face}=knockPose(seconds),size=sheet.naturalWidth/2;
+ function frame(index,fraction){
+  ctx.drawImage(sheet,index%2*size+1,Math.floor(index/2)*size+1,
+   size-2,(size-2)*fraction,0,0,1,fraction)
+ }
+ frame(hand,1);
+ // Верх кадра меняется независимо от рук. Улыбка остаётся после последнего удара.
+ if(hand!==face)frame(face,.428)
+}
 const shots={
  '0_1':[.42,.34,.075,'siren'],
  '0_mayo':[.42,.39,.052,'pan'],
@@ -169,6 +191,8 @@ const atmosphere=(()=>{
    $('article').getAnimations?.().forEach(a=>a.cancel())
   }
   if(!currentKey||!motionOn()||document.hidden||!window.requestAnimationFrame)return;
+  const sheet=currentKey==="2_knock"&&window.Image?new window.Image():null;
+  if(sheet)sheet.src="images/e/v27/knock.webp";
   const mode=atmosphereFor(currentKey)[0];
   canvas=document.createElement('canvas');
   canvas.className='air';canvas.setAttribute('aria-hidden','true');
@@ -208,6 +232,7 @@ const atmosphere=(()=>{
     ctx.save();
     ctx.translate((w-side)*fx,(ih-side)*fy);
     ctx.scale(side,side);
+    if(sheet?.naturalWidth&&sheet.complete)drawKnock(ctx,sheet,age);
     cinema(ctx,shot,age,veil);
     ctx.restore();
     return
@@ -246,6 +271,7 @@ const atmosphere=(()=>{
   const changed=key!==currentKey;
   if(!changed&&key&&before?.naturalWidth){before.alt=alt;return}
   currentKey=key;
+  $("main").style?.setProperty("--backdrop",key?"url(\""+src+"\")":"none");
   const ticket=++sceneToken;
   host.innerHTML=scenePicture(src);
   const image=host.querySelector?.('img');

@@ -114,7 +114,9 @@ function installFrames(){
    Object.defineProperty(scene,'img',{get:()=> 'images/e/v23/pair_'+(state.pair||'road')+'.webp'})
   }else scene.img='images/e/v23/'+file+'.webp'
  }
+ s.scene_2_knock.img="images/e/v27/2_knock.webp";
 }
+
 // Подгоняем длинные заголовки под ширину экрана.
 function fitHeading(){
  const h=document.getElementById('scene-title');

@@ -8,7 +8,8 @@ const host={
  append(node){if(node.className==='air')canvases++}
 };
 const noop=()=>{};
-const ctx={save:noop,restore:noop,scale:noop,translate:noop,rotate:noop,beginPath:noop,moveTo:noop,lineTo:noop,ellipse:noop,fill:noop,createLinearGradient(){return {addColorStop:noop}},createRadialGradient(){return {addColorStop:noop}},clearRect:noop,fillRect:noop};
+const draws=[];
+const ctx={drawImage:(...args)=>draws.push(args),save:noop,restore:noop,scale:noop,translate:noop,rotate:noop,beginPath:noop,moveTo:noop,lineTo:noop,ellipse:noop,fill:noop,createLinearGradient(){return {addColorStop:noop}},createRadialGradient(){return {addColorStop:noop}},clearRect:noop,fillRect:noop};
 const document={
  addEventListener(name,fn){if(name==='visibilitychange')visibility=fn},
  createElement(){return {setAttribute:noop,getContext:()=>ctx,remove(){canvases--}}}
@@ -21,12 +22,12 @@ class AudioContext{
  createGain(){return {connect:noop,disconnect:noop,gain:{cancelScheduledValues:noop,setValueAtTime:noop,linearRampToValueAtTime:noop}}}
  decodeAudioData(data){return data}
 }
-const env={window:{AudioContext,matchMedia:()=>({matches:true}),requestAnimationFrame:fn=>{raf=fn;return 1},cancelAnimationFrame:()=>raf=null},document,
+const env={window:{Image:class{naturalWidth=1254;complete=true},AudioContext,matchMedia:()=>({matches:true}),requestAnimationFrame:fn=>{raf=fn;return 1},cancelAnimationFrame:()=>raf=null},document,
  read:k=>prefs.get(k),write:(k,v)=>prefs.set(k,v),$:()=>host,scenePicture:x=>x,panel:{},settings:noop,
  button:(_,name,onclick)=>{const b={name,onclick};controls.push(b);return b},
  fetch:async path=>{requests.push(path);return {ok:true,arrayBuffer:()=>path}}
 };
-const {atmosphere:a,atmosphereFor:profile}=vm.runInNewContext(fs.readFileSync('js/atmosphere.js','utf8')+';({atmosphere,atmosphereFor})',env);
+const {atmosphere:a,atmosphereFor:profile,knockPose}=vm.runInNewContext(fs.readFileSync('js/atmosphere.js','utf8')+';({atmosphere,atmosphereFor,knockPose})',env);
 const show=key=>a.show(host,key,key,key),tick=()=>new Promise(r=>setImmediate(r));
 (async()=>{
  const pilot=keys=>keys.filter(k=>k.startsWith('0_')||['2_samira','2_knock','2_stamp','2_sidecar','2_broadcast','2_start'].includes(k));
@@ -41,6 +42,7 @@ const show=key=>a.show(host,key,key,key),tick=()=>new Promise(r=>setImmediate(r)
  assert.equal(requests.length,0);
  show('1_start');
  assert.equal(pilot(keys).length,16);
+ assert(draws.some(d=>d[0].src==="images/e/v27/knock.webp"));
  for(const key of pilot(keys)){
   show(key);raf(0);
   const from=image.style.transform;
@@ -64,3 +66,13 @@ const show=key=>a.show(host,key,key,key),tick=()=>new Promise(r=>setImmediate(r)
  show('3_start');assert.equal(canvases,0);
  console.log('OK: effects for '+keys.length+' frames, rapid navigation, sound opt-in, visibility and reduced motion')
 })().catch(err=>{console.error(err);process.exitCode=1});
+const contacts=[];
+let previous;
+for(let frame=0;frame<180;frame++){
+ const pose=knockPose(frame/25);
+ if(pose.hand!==previous&&pose.hand%2)contacts.push(pose.hand);
+ previous=pose.hand
+}
+assert.deepEqual(contacts,[1,1,3,3,3]);
+assert.equal(knockPose(7.21).hand,0);
+assert(fs.existsSync('images/e/v27/knock.webp'));
