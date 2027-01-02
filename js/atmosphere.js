@@ -1,3 +1,100 @@
+// Точка интереса в квадратном исходнике, ход камеры и источник света/дыма.
+const shots={
+ '0_1':[.42,.34,.075,'siren'],
+ '0_mayo':[.42,.39,.052,'pan'],
+ '0_war':[.70,.29,-.081,'ruins'],
+ '0_2':[.50,.50,-.05,'wall'],
+ '0_rice':[.53,.39,.045,'mill'],
+ '0_potato':[.61,.37,.045,'factory'],
+ '0_sauce':[.56,.43,.042,'sauce'],
+ '0_3':[.52,.42,.075,'archive'],
+ '0_map':[.69,.40,-.095,'paper'],
+ '0_4':[.48,.15,.035,'cup'],
+ '2_samira':[.66,.19,-.036,'street'],
+ '2_knock':[.48,.32,.045,'knock'],
+ '2_sidecar':[.46,.34,-.045,'lamp'],
+ '2_stamp':[.52,.49,.089,'seal'],
+ '2_broadcast':[.58,.57,.079,'radio'],
+ '2_start':[.40,.38,-.085,'gust']
+};
+// Три огонька на карте и приёмнике передают одну последовательность.
+function cinema(ctx,shot,t,veil){
+ const kind=shot[3],tau=Math.PI*2,sin=Math.sin;
+ const beat=(time,period,width)=>Math.exp(-((sin(time*Math.PI/period)/width)**2));
+ const flicker=.84+.09*sin(11*t)+.07*sin(17.3*t);
+ function glow(x,y,r,power){
+  ctx.globalCompositeOperation='lighter';
+  veil(x,y,r,'#ff912a',power*.68);
+  veil(x,y,r*.32,'#fff5b3',power);
+  ctx.globalCompositeOperation='source-over'
+ }
+ // Каждый следующий клуб пара возникает чуть выше и подхватывается ветром.
+ function plume(x,y,dx,dy,dark=false){
+  for(let i=0;i<14;i++){
+   const u=(i/14+t*(dark ? .135:.26))%1;
+   const shift=u*.053*sin(6*u-2.1*t)+.012*sin(14*u-3*t);
+   veil(x+dx*u+shift,y-dy*u,.02+u*(dark ? .097:.074),dark?'#302e37':'#ffedd7',sin(u*Math.PI)*(dark ? .23:.15))
+  }
+ }
+ function beam(x,y){
+  ctx.save();ctx.translate(x,y);ctx.rotate(.55+.024*sin(t*.7));
+  const g=ctx.createLinearGradient(0,0,0,.8);
+  g.addColorStop(0,'#ffda88');g.addColorStop(1,'transparent');ctx.fillStyle=g;
+  for(const a of [-.21,-.12,.02,.065,.24]){
+   ctx.globalAlpha=.13+.06*sin(t*1.6+20*a);
+   ctx.beginPath();ctx.moveTo(a*.24,0);ctx.lineTo(a,.8);ctx.lineTo(a+.08,.8);ctx.lineTo(a*.24+.026,0);ctx.fill()
+  }
+  ctx.restore()
+ }
+ switch(kind){
+  case 'siren':plume(.29,.74,.24,.46,true);glow(.235,.455,.14,beat(t,2.1,.42));break;
+  case 'pan':plume(.72,.79,.048,.4);glow(.105,.075,.12,.65*flicker);glow(.435,.94,.44,.47*flicker);break;
+  case 'ruins':plume(.83,.27,-.11,.36,true);plume(.60,.17,-.135,.3,true);break;
+  case 'wall':glow(.18,.76,.63,.24*flicker);break;
+  case 'mill':plume(.81,.22,.11,.29,true);break;
+  case 'factory':plume(.58,.215,.21,.33,true);break;
+  case 'sauce':plume(.56,.47,-.07,.26);break;
+  case 'archive':beam(.79,-.08);break;
+  case 'paper':beam(.88,.16);break;
+  case 'cup':plume(.39,.465,.034,.26);glow(.405,.49,.12,.33*flicker);break;
+  case 'street':glow(.48,.255,.145,.49*flicker);break;
+  case 'knock':plume(.515,.89,.075,.35);beam(.89,-.04);break;
+  case 'lamp':glow(.169,.877,.27,.39+.47*(1-Math.exp(-4*t))*flicker);break;
+  case 'seal':case 'radio':{
+   const points=kind==='seal'?[[.463,.464],[.532,.355],[.603,.46]]:[[.485,.594],[.58,.594],[.68,.594]];
+   points.forEach(([x,y],i)=>glow(x,y,.115,.09+.91*beat(t-.48-.36*i,3.8,.18)));break
+  }
+  case 'gust':plume(.88,.283,-.15,.42,true);break
+ }
+ // Перспективная проекция. Частицы вблизи проходят кадр быстрее дальних.
+ const fire=kind==='pan',paper=kind==='paper',gust=kind==='gust',wind=paper||gust||kind==='ruins';
+ const drift=t*.17-.038*sin(t*2);
+ for(let i=1;i<=(fire?47:wind?54:24);i++){
+  const depth=1/(.64+(i*.75488%1)*2.5);
+  const a=i*.61803%1,b=i*.41421%1;
+  const u=(a+(fire?t*.76:wind?drift:t*.048)*depth)%1;
+  let x=wind?u*1.4-.2:b+.045*sin(t+6*a),y=wind ? .2+.79*b+.045*sin(t*2+i):1-u;
+  if(fire){
+   x=.47+(b-.5)*.64+u*(a-.4)*.36;
+   y=.93-(.37+.53*a)*u+.5*u*u
+  }
+  const r=(fire ? .004:wind ? .005:.003)*depth;
+  ctx.globalAlpha=sin(Math.PI*u)*(fire ? .98:wind ? .73:.51);
+  ctx.fillStyle=fire?'#ffcd66':wind&&a<.45?'#5c3221':'#ffe6ad';
+  if(wind&&i%7===0){
+   ctx.save();ctx.translate(x,y);ctx.rotate(t*depth*2+i);
+   ctx.scale(1,Math.cos(i+t*3));
+   if(paper){
+    ctx.fillStyle='#edc784';ctx.fillRect(-4*r,-2*r,8*r,4*r);
+    ctx.fillStyle='#ae753b';ctx.fillRect(0,-2*r,4*r,4*r)
+   }else{
+    ctx.beginPath();ctx.ellipse(0,0,3*r,1.3*r,0,0,tau);ctx.fill()
+   }
+   ctx.restore()
+  }else ctx.fillRect(x,y,wind?r*2:r,fire?r*2:r)
+ }
+}
+
 // Эффекты живут отдельно от сохранений и не влияют на выборы.
 function atmosphereFor(key){
  if(/^(1_start|1_exit_ready|0_map|2_exit|3_exit|7_result_legend|pair_(loss|theft|road)|roam_(event[012]|khi|muynak|sam))$/.test(key))return ['sand','wind'];
@@ -61,8 +158,18 @@ const atmosphere=(()=>{
  function paint(){
   if(raf)window.cancelAnimationFrame(raf);
   raf=0;canvas?.remove();canvas=null;
+  const host=$('#scene-image'),image=host.querySelector?.('img:not(.previous)');
+  const shot=shots[currentKey];
+  if(image?.style){
+   image.style.transform='';
+   image.style.objectPosition=image.style.transformOrigin=shot?shot[0]*100+'% '+shot[1]*100+'%':''
+  }
+  if(!motionOn()){
+   host.querySelector?.('.previous')?.remove();
+   $('article').getAnimations?.().forEach(a=>a.cancel())
+  }
   if(!currentKey||!motionOn()||document.hidden||!window.requestAnimationFrame)return;
-  const host=$('#scene-image'),mode=atmosphereFor(currentKey)[0];
+  const mode=atmosphereFor(currentKey)[0];
   canvas=document.createElement('canvas');
   canvas.className='air';canvas.setAttribute('aria-hidden','true');
   const ctx=canvas.getContext('2d');if(!ctx)return;
@@ -72,7 +179,7 @@ const atmosphere=(()=>{
   const count=sand?95:heat?29:19;
   const grains=Array.from({length:count},()=>[Math.random(),Math.random(),Math.random(),Math.random()]);
   const plumes=grains.slice(0,12);
-  let last=-100;
+  let last=-100,start;
   const wrap=x=>x-Math.floor(x);
   function veil(x,y,r,colour,alpha){
    ctx.globalAlpha=alpha;
@@ -88,6 +195,23 @@ const atmosphere=(()=>{
    if(!w||!h)return;
    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
    ctx.clearRect(0,0,w,h);
+   if(shot){
+    if(!image.complete||!image.naturalWidth)return;
+    start??=ms;
+    const age=(ms-start)/1000,[fx,fy,zoom]=shot;
+    // Камера мягко останавливается. Координаты света следуют за object-fit: cover.
+    const move=1-Math.exp(-age*.39);
+    const scale=1+Math.abs(zoom)*(zoom>0?move:1-move);
+    const ih=(image.clientHeight||host.clientHeight)*w/host.clientWidth;
+    const side=Math.max(w,ih)*scale;
+    image.style.transform='scale('+scale+')';
+    ctx.save();
+    ctx.translate((w-side)*fx,(ih-side)*fy);
+    ctx.scale(side,side);
+    cinema(ctx,shot,age,veil);
+    ctx.restore();
+    return
+   }
    const gust=1+.32*Math.sin(t*1.6);
    if(heat)veil(.52*w,h,w*.66,'#ff8521',.22+.04*Math.sin(t*5)+.025*Math.sin(t*9));
    if(heat||steam||smoke||sand||mist||mode==='haze'){
@@ -127,11 +251,12 @@ const atmosphere=(()=>{
   const image=host.querySelector?.('img');
   if(!image)return;
   image.alt=alt;
+  if(shots[key])image.classList.add("shot");
   if(changed&&motionOn()&&before?.complete&&before.naturalWidth&&before.animate){
    before.classList.add('previous');before.alt='';host.append(before);
    const reveal=()=>{
-    if(ticket!==sceneToken)return;
-    const fade=before.animate([{opacity:1},{opacity:0}],{duration:380,easing:'ease-out',fill:'forwards'});
+    if(ticket!==sceneToken||!motionOn()){before.remove();return}
+    const fade=before.animate([{opacity:1},{opacity:0}],{duration:shots[key]?530:380,easing:'ease-out',fill:'forwards'});
     fade.onfinish=()=>before.remove()
    };
    if(image.complete)reveal();

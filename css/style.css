@@ -133,3 +133,15 @@ dialog h2{color:var(--accent);font-size:26px}dialog .line{position:sticky;top:-1
 }
 .c figure .air{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .c figure .previous{pointer-events:none}
+
+/* Камера пролога и Чорсу. Сохраняем нижнюю часть кадра с казаном и фарой. */
+@media(max-width:720px){
+ .c figure:has(img.shot:not(.previous)){height:92vw;max-height:520px}
+}
+@media(min-width:721px){
+ .c figure img.shot{max-height:min(65vw,730px)}
+}
+@media(max-width:720px){
+ .c figure:has(img.shot:not(.previous)):after{background:linear-gradient(0deg,#0e1616,transparent 16%)}
+ .c figure:has(img.shot:not(.previous))+article{margin-top:-14px}
+}

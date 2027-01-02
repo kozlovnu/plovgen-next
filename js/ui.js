@@ -42,7 +42,7 @@ function save(k){write(k,{state,sceneId:current,time:Date.now()})}
 function home(){
  modal.close();current='';$('main').classList.add('home');$('#scene-image').className='dim';
  atmosphere.show($('#scene-image'),'images/'+(duo||portrait)+'.webp','Пловген и Самсушка','');
- $('#location').textContent='Узбекистан · Версия 2.5';$('#scene-title').textContent='Пловген';
+ $('#location').textContent='Узбекистан · Версия 2.6.1';$('#scene-title').textContent='Пловген';
  fitHeading();
  $('#scene-text').textContent='Разыщи рецепт Плова Единства и собери враждующие кланы за одним столом.';
  choices.replaceChildren();const v=saved('auto');
