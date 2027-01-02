@@ -271,12 +271,12 @@ const atmosphere=(()=>{
   const changed=key!==currentKey;
   if(!changed&&key&&before?.naturalWidth){before.alt=alt;return}
   currentKey=key;
-  $("main").style?.setProperty("--backdrop",key?"url(\""+src+"\")":"none");
   const ticket=++sceneToken;
   host.innerHTML=scenePicture(src);
   const image=host.querySelector?.('img');
   if(!image)return;
   image.alt=alt;
+  $("main").style?.setProperty("--backdrop",key?'url("'+image.src+'")':"none");
   if(shots[key])image.classList.add("shot");
   if(changed&&motionOn()&&before?.complete&&before.naturalWidth&&before.animate){
    before.classList.add('previous');before.alt='';host.append(before);

@@ -154,8 +154,8 @@ main.c:not(.home){
 }
 .c:not(.home)::before{
  content:"";position:fixed;inset:-10px;z-index:-1;
- background:linear-gradient(#120e0855,#130e0870),var(--backdrop) center/cover no-repeat;
- filter:blur(6px) saturate(.9)
+ background:linear-gradient(#120e0855,#130e0870),var(--backdrop) center bottom/cover no-repeat;
+ filter:blur(9px) saturate(.85)
 }
 .c:not(.home) header{
  border:0;background:linear-gradient(#100d09dc,transparent);padding:10px 3%;
@@ -175,7 +175,7 @@ main.c:not(.home) #scene-image{
 }
 main.c:not(.home) #scene-image img{inset:0;max-height:none;mask-image:none}
 .c:not(.home) article{
- width:min(41vw,595px);padding:clamp(18px,2.1vw,36px);
+ width:min(41vw,595px);min-height:0;padding:clamp(18px,2.1vw,36px);
  margin:0;border-radius:18px;border:1px solid #efa947b0;
  background:linear-gradient(120deg,#17130eda,#100e0cb8);
  box-shadow:0 12px 40px #10080042,inset 0 1px 0 #fff1;
