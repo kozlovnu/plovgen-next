@@ -127,6 +127,31 @@ function test(){
  for(const k of Object.keys(towns).slice(3)){ride(k);choices.children[0].onclick();ride(k)}
  assert.equal(purse(),21);click('Продолжить сюжет');assert.equal(current,'scene_5_exit');
  Math.random=originalRandom;
+ const has=key=>choices.children.some(x=>x.children.at(-1).includes(key));
+ for(const [i,signal] of ['tap','truth','joke'].entries()){
+  for(const [j,outcome] of ['date',i===2?'sorry':'friends','silent'].entries()){
+   state={samira:true,trust:2};renderScene('scene_3_start');
+   click('правду');click('потере');click('Покинуть');click('Задержаться');
+   choices.children[i].onclick();assert.equal(state.signal,signal);
+   const trust=2+[1,0,-1][i];assert.equal(state.trust,trust);
+   save(1);resetState();restore(saved(1));click('мотоциклу');
+   assert(!has('Задержаться'));assert.equal(state.trust,trust);
+   ride(leads[0]);if(current.startsWith('roam_event'))choices.children[0].onclick();
+   resumeStory();assert.equal(current,'scene_3_exit');assert(!has('Задержаться'));assert.equal(state.trust,trust);
+   renderScene('scene_5_start');click('у приёмника');save(2);resetState();restore(saved(2));
+   assert.equal(has('Прости'),i===2);choices.children[j].onclick();
+   assert.equal(state.broadcast,outcome);assert.equal(state.trust,trust+[1,i===2?1:0,-1][j]);
+   click('лавкам');assert(!has('у приёмника'));samiraNotes();
+   renderScene('scene_7_after');assert(!has('свидание'));
+   renderScene('scene_6_letter');click('Отдать');renderScene('scene_7_after');
+   assert.equal(has('свидание'),j===0);assert.equal(has('чайхану'),j===0);
+   if(!j){click('свидание');assert.equal(state.pair,'airtime');assert(read('samiraEnds').includes('airtime'))}
+   state.lostMemory='love';renderScene('scene_7_after');assert(!has('свидание'));click('Попрощаться');
+  }
+ }
+ state={};renderScene('scene_3_exit');assert(!has('Задержаться'));
+ state={samira:true,trust:3,family:true};renderScene('scene_7_after');assert(has('чайхану'));assert(!has('свидание'));
+ console.log('OK: 9 radio paths, saved replies, lost memory, solo and legacy routes');
  console.log('OK: 48 investigation paths, old saves, 7 jobs, 10 stops');
  console.log('OK: 64 routes, trade, saves, 10 endings with and without Samira,',Object.keys(scenes).length,'scenes')
 }

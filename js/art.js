@@ -17,9 +17,9 @@ function installArt(){
  const rules=Object.entries(groups).flatMap(([art,keys])=>keys.split(' ').map(key=>[key,art])).sort((a,b)=>b[0].length-a[0].length);
  for(const [id,scene] of Object.entries(scenes)){
   const key=id.replace(/^scene_/,'');
-  if(['2_samira','2_sidecar','5_stranger','7_after','tm_bluff'].includes(key)){scene.img=samiraPortrait;continue}
+  if(['2_samira','2_sidecar','3_signal','3_answer','5_airtime','5_reply','5_stranger','7_after','tm_bluff'].includes(key)){scene.img=samiraPortrait;continue}
   if(key==='7_pair'){
-   Object.defineProperty(scene,'img',{configurable:true,get:()=>['road','tea','rule','plovsa'].includes(state.pair)?'images/e/journey.webp':'images/e/khiva.webp'});
+   Object.defineProperty(scene,'img',{configurable:true,get:()=>['airtime','road','tea','rule','plovsa'].includes(state.pair)?'images/e/journey.webp':'images/e/khiva.webp'});
    continue
   }
   const match=rules.find(([prefix])=>key.startsWith(prefix));
